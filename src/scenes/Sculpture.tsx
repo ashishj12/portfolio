@@ -1,6 +1,6 @@
-﻿import { Canvas, useThree } from "@react-three/fiber";
-import { useEffect, useRef, type RefObject } from "react";
-import type { Group } from "three";
+import { Canvas, useThree } from "@react-three/fiber";
+import { useEffect, useLayoutEffect, useRef, type RefObject } from "react";
+import { Color, Matrix4, type InstancedMesh, type Group } from "three";
 import { layers } from "@/content/profile";
 
 type Props = {
@@ -9,7 +9,15 @@ type Props = {
   select: (index: number | null) => void;
   ready: (value: boolean) => void;
 };
-type Block = [number, number, number, number, number, number, string];
+type Block = [
+  x: number,
+  y: number,
+  z: number,
+  width: number,
+  height: number,
+  depth: number,
+  color: string,
+];
 const paper = "#f2efe2",
   ink = "#474844",
   red = "#a82b25",
@@ -52,9 +60,39 @@ for (let i = 0; i < 10; i++) {
   parts[3].push([-0.92 + i * 0.32, 0.31, 0, 0.16, 0.47, 2.83, paper]);
   parts[0].push([-1.44 + i * 0.195, 0.12, -0.45, 0.09, 0.1, 1.22, gray]);
 }
+// Each floor moves and responds to clicks independently. The blocks within it move together.
+function Floor({ blocks, highlight }: { blocks: Block[]; highlight: boolean }) {
+  const mesh = useRef<InstancedMesh>(null);
+  const invalidate = useThree((state) => state.invalidate);
+  useLayoutEffect(() => {
+    const batch = mesh.current;
+    if (!batch) return;
+    const matrix = new Matrix4();
+    const tint = new Color();
+    blocks.forEach(([x, y, z, width, height, depth, color], index) => {
+      batch.setMatrixAt(
+        index,
+        matrix.makeScale(width, height, depth).setPosition(x, y, z),
+      );
+      batch.setColorAt(index, tint.set(index === 0 && highlight ? red : color));
+    });
+    batch.instanceMatrix.needsUpdate = true;
+    if (batch.instanceColor) batch.instanceColor.needsUpdate = true;
+    batch.computeBoundingSphere();
+    invalidate();
+  }, [blocks, highlight, invalidate]);
+  return (
+    <instancedMesh ref={mesh} args={[undefined, undefined, blocks.length]}>
+      <boxGeometry />
+      <meshStandardMaterial roughness={0.94} />
+    </instancedMesh>
+  );
+}
 function Assembly({ section, active, select, ready }: Props) {
   const assembly = useRef<Group>(null);
-  const { gl, invalidate, viewport } = useThree();
+  const gl = useThree((state) => state.gl);
+  const invalidate = useThree((state) => state.invalidate);
+  const viewport = useThree((state) => state.viewport);
   useEffect(() => {
     const element = section.current;
     const root = assembly.current;
@@ -69,9 +107,8 @@ function Assembly({ section, active, select, ready }: Props) {
       invalidate();
     };
     let frame = 0;
-    function position() {
+    const position = () => {
       frame = 0;
-      if (!element || !root) return;
       const bounds = element.getBoundingClientRect();
       const t = Math.max(
         0,
@@ -83,7 +120,7 @@ function Assembly({ section, active, select, ready }: Props) {
         floor.position.y = (2 - index) * (0.82 + amount * 0.85);
       });
       invalidate();
-    }
+    };
     function schedule() {
       if (!frame) frame = requestAnimationFrame(position);
     }
@@ -93,7 +130,7 @@ function Assembly({ section, active, select, ready }: Props) {
         window.addEventListener("scroll", schedule, { passive: true });
       } else window.removeEventListener("scroll", schedule);
     });
-    observer.observe(element);
+    observer.observe(canvas);
     window.addEventListener("resize", schedule);
     canvas.addEventListener("webglcontextlost", lost);
     canvas.addEventListener("webglcontextrestored", restore);
@@ -121,15 +158,7 @@ function Assembly({ section, active, select, ready }: Props) {
             select(active === i ? null : i);
           }}
         >
-          {floor.map(([x, y, z, w, h, d, color], j) => (
-            <mesh key={j} position={[x, y, z]} scale={[w, h, d]}>
-              <boxGeometry />
-              <meshStandardMaterial
-                color={j === 0 && i === active ? red : color}
-                roughness={0.94}
-              />
-            </mesh>
-          ))}
+          <Floor blocks={floor} highlight={active === i} />
           {[
             [-1.8, 1.35],
             [1.96, -1.32],

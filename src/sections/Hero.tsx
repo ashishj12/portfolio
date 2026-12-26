@@ -1,4 +1,4 @@
-﻿import Image from "next/image";
+import Image from "next/image";
 import { ArrowDown, ArrowUpRight } from "lucide-react";
 import { profile } from "@/content/profile";
 export default function Hero() {
@@ -11,7 +11,7 @@ export default function Hero() {
           width="1800"
           height="1720"
           preload
-          sizes="(max-width:720px) 100vw, 62vw"
+          sizes="(max-width:760px) 96vw, (max-width:1050px) 60vw, clamp(54vw, 98vh, 62vw)"
         />
         <svg
           viewBox="0 0 900 860"

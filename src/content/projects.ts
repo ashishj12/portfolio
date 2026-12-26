@@ -1,4 +1,17 @@
 import { profile } from "./profile";
+
+type Screenshot = { src: string; alt: string };
+type Artwork =
+  | {
+      kind: "image";
+      preview: Screenshot;
+      detail?: Screenshot;
+      width: number;
+      height: number;
+      caption: string;
+    }
+  | { kind: "relay" | "attendance" };
+
 export type Project = {
   name: string;
   slug: string;
@@ -13,7 +26,7 @@ export type Project = {
   repo: string;
   demo?: string;
   video?: string;
-  photo?: string;
+  art: Artwork;
   backend?: string;
 };
 export const projects: Project[] = [
@@ -30,7 +43,7 @@ export const projects: Project[] = [
     challenge:
       "Resume reviews, mock interviews and industry insights all need access to personal career data. Moving backend logic out of Next.js meant keeping those requests tied to the right user.",
     decision:
-      "The Spring Boot backend separates request handling, business logic and persistence. Spring Security checks Clerk JWTs at the API boundary. Flyway tracks PostgreSQL schema changes as the backend evolves, and the service layer handles Gemini requests.",
+      "Spring Security checks Clerk tokens before a request reaches the service that calls Gemini. I used Flyway to track each change to the PostgreSQL schema.",
     stack:
       "Java, Spring Boot, Spring Security, PostgreSQL, Flyway, Clerk, Gemini AI, Next.js, Docker",
     flow: [
@@ -42,11 +55,21 @@ export const projects: Project[] = [
     repo: profile.github + "/mockmate",
     backend: profile.github + "/mockmate-backend",
     demo: "https://mockmate-omega.vercel.app",
-    photo: "/mockmate.png",
+    art: {
+      kind: "image",
+      preview: {
+        src: "/mockmate.png",
+        alt: "MockMate career coaching homepage",
+      },
+      width: 1280,
+      height: 602,
+      caption: "Web application",
+    },
   },
   {
     name: "Relay CX",
     slug: "relay-cx",
+    art: { kind: "relay" },
     contribution:
       "I connected a Next.js chat interface to a Python backend and simulated telecom services. I kept access checks and case creation in the API so a generated response alone can’t open a support case.",
     limitation:
@@ -57,7 +80,7 @@ export const projects: Project[] = [
     challenge:
       "A customer can ask about a different account or describe a problem without identifying the affected service. The assistant needs to resolve those ambiguities before acting.",
     decision:
-      "The Python API checks account access, validates responses and asks for confirmation before creating a support case. A separate reviewer mode uses fixed rules to exercise the workflow. Live AI failures are reported explicitly so a failed call cannot look like a successful investigation.",
+      "The Python API checks account access, validates responses and asks for confirmation before creating a support case. Reviewer mode uses fixed rules so the same scenario can be repeated. In live mode, the application reports failed AI calls explicitly.",
     stack: "Next.js, Python, FastAPI, Gemini AI, Google ADK, SQLite",
     flow: [
       "Next.js chat",
@@ -72,8 +95,22 @@ export const projects: Project[] = [
   {
     name: "GeoSense",
     slug: "geosense",
+    art: {
+      kind: "image",
+      preview: {
+        src: "/vezins.webp",
+        alt: "Sentinel-2 view of the river at Vezins, Normandy",
+      },
+      detail: {
+        src: "/observations.webp",
+        alt: "Saved GeoSense comparison of two satellite observations",
+      },
+      width: 1600,
+      height: 900,
+      caption: "Saved water analysis, from the project walkthrough",
+    },
     contribution:
-      "I worked on the path from a location and a question to a comparison a reader can check. The Python service brings observations onto a common grid and measures the usable area. The viewer pairs the result with its source observations.",
+      "I aligned satellite observations on a common grid in Python and measured the usable area. In the viewer, I paired each result with the images behind it.",
     limitation:
       "In the saved water example, the estimated increase is 0.52 hectares. Changing the measurement assumptions shifts the estimate by 0.82 hectares. That leaves too much uncertainty to conclude that the water area grew.",
     type: "Satellite challenge · Geospatial engineering",
@@ -93,15 +130,16 @@ export const projects: Project[] = [
   {
     name: "EduTrack",
     slug: "edutrack",
+    art: { kind: "attendance" },
     contribution:
-      "I connected the face recognition pipeline to a Node.js and Express backend. In the React interface, faculty can manage a class record and students can review their own reports.",
+      "I connected the face recognition code to a Node.js and Express API so faculty could manage class records and students could review their reports in React.",
     limitation:
       "This is a prototype. A face match depends on the input photo, and the project doesn’t establish accuracy in a live classroom.",
     type: "Attendance management prototype",
     summary:
       "Faculty can take attendance from a photo. Students can check their own attendance records.",
     challenge:
-      "A recognition result is only one part of taking attendance. Faculty need to manage class records, while students need a way to check their history.",
+      "A photo can include an entire class. Faculty need to manage the full attendance record, but each student should only see their own history.",
     decision:
       "MTCNN locates faces and FaceNet produces embeddings for matching. The Express backend connects the recognition workflow to MongoDB attendance records. JWT authentication and role checks separate administrator, faculty and student access.",
     stack: "MongoDB, Express.js, React.js, Node.js, MTCNN, FaceNet",

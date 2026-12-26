@@ -1,9 +1,9 @@
-﻿import Link from "next/link";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { projects } from "@/content/projects";
 import { profile } from "@/content/profile";
-import { ProjectArt } from "@/sections/Work";
+import ProjectArt from "@/ui/ProjectArt";
 import Navigation from "@/ui/Navigation";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -29,8 +29,9 @@ export async function generateMetadata(props: Props) {
       description: p.summary,
       url,
       images: [
-        p.photo ||
-          (p.slug === "geosense" ? "/observations.webp" : "/section.webp"),
+        p.art.kind === "image"
+          ? (p.art.detail ?? p.art.preview).src
+          : "/section.webp",
       ],
     },
   };
@@ -40,9 +41,6 @@ export default async function CasePage(props: Props) {
   const next = projects[(projects.indexOf(p) + 1) % projects.length];
   return (
     <>
-      <a className="skip" href="#main">
-        Skip navigation
-      </a>
       <Navigation project />
       <main className="case" id="main">
         <Link href={"/#" + p.slug} className="back">
@@ -77,14 +75,11 @@ export default async function CasePage(props: Props) {
         </div>
         <figure>
           <div className={"visual " + p.slug}>
-            <ProjectArt project={p} detail />
+            <ProjectArt art={p.art} detail />
           </div>
           <figcaption>
-            {p.photo
-              ? "MockMate / Web application"
-              : p.slug === "geosense"
-                ? "GeoSense / Saved water analysis, from the project walkthrough"
-                : p.name + " / Conceptual workflow"}
+            {p.name} /{" "}
+            {p.art.kind === "image" ? p.art.caption : "Conceptual workflow"}
           </figcaption>
         </figure>
         <div className="caseBody">
@@ -105,7 +100,7 @@ export default async function CasePage(props: Props) {
               </section>
             ))}
             {p.slug === "geosense" && (
-              <p className="credit">
+              <p>
                 Contains modified Copernicus Sentinel data (2025).{" "}
                 <a
                   className="textLink"

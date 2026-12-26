@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, Menu, X } from "lucide-react";
 import { profile } from "@/content/profile";
@@ -36,10 +36,12 @@ export default function Navigation({ project = false }: { project?: boolean }) {
     document.addEventListener("pointerdown", close);
     if (!project) {
       track();
+      window.addEventListener("resize", track);
       window.addEventListener("scroll", track, { passive: true });
     }
     return () => {
       document.removeEventListener("pointerdown", close);
+      window.removeEventListener("resize", track);
       window.removeEventListener("scroll", track);
     };
   }, [project]);
@@ -56,45 +58,50 @@ export default function Navigation({ project = false }: { project?: boolean }) {
     </a>
   ));
   return (
-    <header className="masthead">
-      <a href={project ? "/" : "#home"} className="identity">
-        <svg viewBox="0 0 36 32" width="34" aria-hidden="true">
-          <path
-            d="M0 10 21 0v7L0 17zm0 10L21 10v7L0 27zm8 6 13-6v6L8 32zM24 1l11 6v20l-11-6z"
-            fill="currentColor"
-          />
-        </svg>
-        {profile.name}
+    <>
+      <a className="skip" href="#main">
+        Skip navigation
       </a>
-      <nav aria-label="Primary">{links}</nav>
-      <a
-        className="resume"
-        href={profile.resume}
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        Resume <ArrowUpRight />
-      </a>
-      <details
-        ref={menu}
-        className="mobileMenu"
-        onKeyDown={(e) => {
-          if (e.key === "Escape") {
-            e.currentTarget.open = false;
-            e.currentTarget.querySelector("summary")?.focus();
-          }
-        }}
-        onBlur={(e) => {
-          if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget))
-            e.currentTarget.open = false;
-        }}
-      >
-        <summary aria-label="Navigation menu">
-          <Menu />
-          <X />
-        </summary>
-        <nav aria-label="Mobile">{links}</nav>
-      </details>
-    </header>
+      <header className="masthead">
+        <a href={project ? "/" : "#home"} className="identity">
+          <svg viewBox="0 0 36 32" width="34" aria-hidden="true">
+            <path
+              d="M0 10 21 0v7L0 17zm0 10L21 10v7L0 27zm8 6 13-6v6L8 32zM24 1l11 6v20l-11-6z"
+              fill="currentColor"
+            />
+          </svg>
+          {profile.name}
+        </a>
+        <nav aria-label="Primary">{links}</nav>
+        <a
+          className="resume"
+          href={profile.resume}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Resume <ArrowUpRight />
+        </a>
+        <details
+          ref={menu}
+          className="mobileMenu"
+          onKeyDown={(e) => {
+            if (e.key === "Escape") {
+              e.currentTarget.open = false;
+              e.currentTarget.querySelector("summary")?.focus();
+            }
+          }}
+          onBlur={(e) => {
+            if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget))
+              e.currentTarget.open = false;
+          }}
+        >
+          <summary aria-label="Navigation menu">
+            <Menu />
+            <X />
+          </summary>
+          <nav aria-label="Mobile">{links}</nav>
+        </details>
+      </header>
+    </>
   );
 }

@@ -1,5 +1,14 @@
-﻿import { baseURL, launch, monitor } from "./support.mjs";
+import { baseURL, launch, monitor } from "./support.mjs";
 import assert from "node:assert/strict";
+async function decodeImages(page) {
+  await page.evaluate(async () => {
+    for (const image of document.images) {
+      image.loading = "eager";
+      await image.decode();
+    }
+  });
+}
+
 const browser = await launch(true);
 try {
   const page = await browser.newPage();
@@ -17,6 +26,18 @@ try {
     /frame-ancestors 'none'/,
   );
   assert.equal(home.headers()["x-content-type-options"], "nosniff");
+  assert.equal(home.headers()["x-powered-by"], undefined);
+  assert.equal(
+    home.headers()["referrer-policy"],
+    "strict-origin-when-cross-origin",
+  );
+  const resume = await page.request.get(baseURL + "/Ashish-Resume.pdf");
+  assert(resume.ok());
+  assert.match(resume.headers()["content-type"], /^application\/pdf/);
+  const invalidImage = await page.request.get(
+    baseURL + "/_next/image?url=%2FAshish-Resume.pdf&w=640&q=75",
+  );
+  assert.equal(invalidImage.status(), 400);
   await page.evaluate(() => document.fonts.ready);
   for (const [width, height] of [
     [320, 690],
@@ -64,7 +85,7 @@ try {
   const response = await page.request.get(baseURL + "/sitemap.xml");
   assert(response.ok());
   const sitemap = await response.text();
-  for (const path of ["Ashish-Resume.pdf", "icon.svg", "robots.txt"])
+  for (const path of ["icon.svg", "robots.txt"])
     assert((await page.request.get(baseURL + "/" + path)).ok());
   assert.equal(
     (await page.request.get(baseURL + "/missing-route")).status(),
@@ -87,10 +108,9 @@ try {
       await page.locator(".caseHead a").first().getAttribute("href"),
       /^https:\/\/github.com\/ashishj12\//,
     );
-    await page.evaluate(async () => {
-      for (const image of document.images) await image.decode();
-    });
+    await decodeImages(page);
     await page.setViewportSize({ width: 320, height: 690 });
+    await decodeImages(page);
     assert(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,
@@ -101,12 +121,7 @@ try {
     await page.waitForURL("**/#work");
   }
   await page.locator("#work").evaluate((el) => el.scrollIntoView());
-  await page.evaluate(async () => {
-    for (const image of document.images) {
-      image.loading = "eager";
-      await image.decode();
-    }
-  });
+  await decodeImages(page);
   verify();
   const plain = await browser.newPage({
     javaScriptEnabled: false,

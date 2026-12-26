@@ -1,4 +1,4 @@
-﻿import { ArrowUp, ArrowUpRight } from "lucide-react";
+import { ArrowUp, ArrowUpRight } from "lucide-react";
 import Hero from "@/sections/Hero";
 import Architecture from "@/sections/Architecture";
 import Work from "@/sections/Work";
@@ -7,9 +7,6 @@ import { profile, principles, experience, stack } from "@/content/profile";
 export default function Home() {
   return (
     <div id="home">
-      <a className="skip" href="#main">
-        Skip navigation
-      </a>
       <Navigation />
       <main id="main">
         <Hero />
@@ -66,10 +63,7 @@ export default function Home() {
                   </div>
                 ))}
               </dl>
-              <p className="learning">
-                Currently studying distributed systems and cloud-native
-                development.
-              </p>
+              <p className="learning">{profile.learning}</p>
             </div>
           </div>
         </section>
@@ -105,7 +99,9 @@ export default function Home() {
         </section>
       </main>
       <footer>
-        <span>{profile.name} / Software Engineer</span>
+        <span>
+          {profile.name} / {profile.role}
+        </span>
         <a href="#home">
           Back to top <ArrowUp />
         </a>

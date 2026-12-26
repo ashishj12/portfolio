@@ -1,4 +1,4 @@
-﻿import { baseURL, launch, monitor } from "./support.mjs";
+import { baseURL, launch, monitor } from "./support.mjs";
 import assert from "node:assert/strict";
 const browser = await launch();
 try {
@@ -9,6 +9,10 @@ try {
   await page.goto(baseURL);
   await page.evaluate(() => document.fonts.ready);
   assert.equal(await page.locator("canvas").count(), 0);
+  await page.keyboard.press("Tab");
+  assert(await page.locator(".skip:focus-visible").count());
+  await page.keyboard.press("Enter");
+  await page.waitForURL("**/#main");
   await page.locator(".scroll").click();
   const model = page.locator(".model canvas");
   await model.waitFor();

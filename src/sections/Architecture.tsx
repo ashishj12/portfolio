@@ -4,7 +4,7 @@ import { Component, useEffect, useRef, useState, type ReactNode } from "react";
 import { layers } from "@/content/profile";
 const Sculpture = dynamic(() => import("@/scenes/Sculpture"), { ssr: false });
 
-class Boundary extends Component<
+class SceneBoundary extends Component<
   { children: ReactNode; onError: () => void },
   { failed: boolean }
 > {
@@ -69,16 +69,17 @@ function Diagram() {
 }
 export default function Architecture() {
   const section = useRef<HTMLElement>(null);
+  const model = useRef<HTMLDivElement>(null);
   const [enabled, setEnabled] = useState(false);
   const [ready, setReady] = useState(false);
   const [active, select] = useState<number | null>(null);
   useEffect(() => {
-    const element = section.current;
+    const element = model.current;
     if (!element) return;
     const media = matchMedia(
       "(min-width: 901px) and (prefers-reduced-motion: no-preference)",
     );
-    let near = false;
+    let visible = false;
     let available: boolean | undefined;
     function update() {
       if (!media.matches) {
@@ -86,7 +87,7 @@ export default function Architecture() {
         setReady(false);
         return;
       }
-      if (!near) return;
+      if (!visible) return;
       if (available === undefined) {
         const gl = document.createElement("canvas").getContext("webgl2");
         available = !!gl;
@@ -95,7 +96,7 @@ export default function Architecture() {
       setEnabled(available);
     }
     const observer = new IntersectionObserver(([entry]) => {
-      near = entry.isIntersecting;
+      visible = entry.isIntersecting;
       update();
     });
     observer.observe(element);
@@ -115,17 +116,17 @@ export default function Architecture() {
       </h2>
       <div className="exhibit">
         <figure>
-          <div className="model">
+          <div className="model" ref={model}>
             {!ready && <Diagram />}
             {enabled && (
-              <Boundary onError={() => setReady(false)}>
+              <SceneBoundary onError={() => setReady(false)}>
                 <Sculpture
                   section={section}
                   active={active}
                   select={select}
                   ready={setReady}
                 />
-              </Boundary>
+              </SceneBoundary>
             )}
           </div>
           <figcaption>
@@ -136,27 +137,34 @@ export default function Architecture() {
           </figcaption>
         </figure>
         <ol>
-          {layers.map(([title, description], i) => (
-            <li key={title} className={active === i && ready ? "focused" : ""}>
-              <h3>
-                {ready ? (
-                  <button
-                    aria-pressed={active === i}
-                    onClick={() => select(active === i ? null : i)}
-                  >
-                    <small>0{i + 1}</small>
-                    {title}
-                  </button>
-                ) : (
-                  <>
-                    <small>0{i + 1}</small>
-                    {title}
-                  </>
-                )}
-              </h3>
-              <p>{description}</p>
-            </li>
-          ))}
+          {layers.map(([title, description], i) => {
+            const label = (
+              <>
+                <small>0{i + 1}</small>
+                {title}
+              </>
+            );
+            return (
+              <li
+                key={title}
+                className={active === i && ready ? "focused" : ""}
+              >
+                <h3>
+                  {ready ? (
+                    <button
+                      aria-pressed={active === i}
+                      onClick={() => select(active === i ? null : i)}
+                    >
+                      {label}
+                    </button>
+                  ) : (
+                    label
+                  )}
+                </h3>
+                <p>{description}</p>
+              </li>
+            );
+          })}
         </ol>
       </div>
     </section>

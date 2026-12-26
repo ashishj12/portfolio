@@ -1,24 +1,62 @@
-@import "tailwindcss" source("../");
 :root {
   --paper: #f2f0e9;
   --ink: #111;
   --red: #a82b25;
   --muted: #565650;
   --line: #1113;
+  --subtle: #4c4c46;
+  --stone: #e5e2d9;
   --margin: 6vw;
   --nav: clamp(76px, 6.5vw, 110px);
-  --serif: "Instrument Serif", Georgia, serif;
-  --mono: "IBM Plex Mono", monospace;
+  --serif: var(--instrument), Georgia, serif;
+  --mono: var(--plex), monospace;
 }
-* {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
 }
+body,
+h1,
+h2,
+h3,
+h4,
+p,
+ol,
+dl,
+dd,
+figure,
+button {
+  margin: 0;
+}
+ol {
+  padding: 0;
+  list-style: none;
+}
+a {
+  text-decoration: none;
+}
+img,
+svg,
+canvas {
+  display: block;
+  vertical-align: middle;
+}
+button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  letter-spacing: inherit;
+}
+
 html {
   scroll-padding-top: var(--nav);
+  -webkit-text-size-adjust: 100%;
 }
 body {
   font:
-    500 clamp(16px, 1.2vw, 22px)/1.58 "Manrope Variable",
+    500 clamp(16px, 1.2vw, 22px)/1.58 var(--manrope),
     Arial,
     sans-serif;
   letter-spacing: -0.018em;
@@ -37,7 +75,6 @@ summary {
   gap: 0.5em;
   cursor: pointer;
   color: inherit;
-  transition: color 0.2s;
 }
 a:hover,
 button:hover,
@@ -46,18 +83,12 @@ h1 span,
 h2 span {
   color: var(--red);
 }
-a svg:not(.identity svg),
-button svg {
+a:not(.identity) svg {
   width: 1.2em;
   height: 1.2em;
   stroke-width: 1.65;
-  transition: transform 0.3s;
 }
-.links a:hover svg,
-.projectCopy a:hover svg,
-.resume:hover svg {
-  transform: translate(2px, -2px);
-}
+
 :focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 4px;
@@ -205,7 +236,6 @@ em {
   word-spacing: 0.055em;
   line-height: 0.97;
   margin: 2.6vw 0 2.35vw -0.055em;
-  font-weight: 600;
 }
 .intro h1 em {
   font-size: 1.32em;
@@ -243,11 +273,12 @@ em {
 }
 .scroll {
   position: absolute;
-  bottom: 2.45vw;
+  bottom: calc(2.45vw - 3px);
   left: var(--margin);
   gap: 1em;
   color: #44443f;
   font-size: clamp(11px, 0.85vw, 16px);
+  min-height: 24px;
 }
 .scroll svg {
   color: var(--red);
@@ -307,7 +338,7 @@ footer {
 }
 .model canvas {
   cursor: pointer;
-  touch-action: pan-y !important;
+  touch-action: pan-y;
 }
 .staticModel {
   height: 100%;
@@ -358,7 +389,7 @@ figcaption {
 .thinking small {
   font-size: 14px;
 }
-.exhibit p:not(.label) {
+.exhibit p {
   color: #c6c6bf;
   margin-top: 0.8em;
   max-width: 43ch;
@@ -401,7 +432,7 @@ footer {
   display: grid;
   place-items: center;
   overflow: hidden;
-  background: #111;
+  background: var(--ink);
 }
 .visual img,
 .diagram {
@@ -420,8 +451,7 @@ footer {
   color: var(--paper);
 }
 .edutrack {
-  --plane: #e5e2d9;
-  background: var(--plane);
+  background: var(--stone);
 }
 .projectCopy small,
 .entry small,
@@ -448,14 +478,14 @@ footer {
 .entry p,
 dd,
 .learning {
-  color: #4c4c46;
+  color: var(--subtle);
   max-width: 46ch;
 }
 .projectCopy .links {
   margin-top: 1.35em;
 }
 .thinking {
-  background: #e5e2d9;
+  background: var(--stone);
 }
 .thinking > div,
 .columns > div:first-child,
@@ -526,7 +556,6 @@ dt {
   margin-top: 1em;
 }
 footer {
-  margin-top: -1px;
   padding: 2em var(--margin);
   align-items: center;
   border-top: 1px solid var(--line);
@@ -597,9 +626,6 @@ footer {
 .statusTitle {
   margin-bottom: 1em;
 }
-.btn {
-  border-bottom: 1px solid;
-}
 
 @media (max-width: 1050px) {
   :root {
@@ -616,9 +642,7 @@ footer {
   .print {
     width: 60vw;
   }
-  .role {
-    font-size: 12px;
-  }
+
   .exhibit ol,
   .columns > div + div,
   .closing > div {
@@ -733,7 +757,6 @@ footer {
   }
   h2,
   .thinking h2,
-  .contact h2,
   .statusTitle {
     font-size: 10.3vw;
     line-height: 1.04;
@@ -765,7 +788,6 @@ footer {
     height: min(80vw, 390px);
   }
   figcaption,
-  .exhibit figcaption,
   small {
     font-size: 11px;
   }
@@ -787,7 +809,7 @@ footer {
   #work article {
     padding: 36px 0;
   }
-  .visual {
+  #work .visual {
     margin-bottom: 24px;
   }
   .projectCopy h3 {
@@ -820,9 +842,7 @@ footer {
   .case figure {
     margin: 40px 0;
   }
-  .case .visual {
-    margin: 0;
-  }
+
   .caseBody aside {
     margin-bottom: 34px;
   }
@@ -857,14 +877,19 @@ footer {
   .masthead {
     gap: 6px;
   }
-  .scroll {
-    font-size: 9px;
-  }
 }
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    transition: none !important;
+@media (prefers-reduced-motion: no-preference) {
+  a,
+  button,
+  summary {
+    transition: color 0.2s;
+  }
+  a:not(.identity) svg {
+    transition: transform 0.3s;
+  }
+  .links a:hover svg,
+  .projectCopy a:hover svg,
+  .resume:hover svg {
+    transform: translate(2px, -2px);
   }
 }

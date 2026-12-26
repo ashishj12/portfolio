@@ -1,12 +1,14 @@
-﻿export const profile = {
+export const profile = {
   name: "Ashish Kumar",
   role: "Software Engineer",
   specialty: "Backend Developer",
   summary:
     "I work on the systems behind the interface — APIs, databases and application logic. My current focus is Java, Spring Boot and backend development.",
   education: "B.Tech in Computer Science and Engineering",
+  learning:
+    "Currently studying distributed systems and cloud-native development.",
   contact:
-    "I’m looking for opportunities to contribute to software engineering teams, build reliable applications and continue developing my technical skills.",
+    "I’m looking for a software engineering role where I can work on APIs and databases. If your team is hiring, I’d like to hear from you.",
   github: "https://github.com/ashishj12",
   linkedin: "https://linkedin.com/in/ashish-kumar86j",
   email: "jangidashish38@gmail.com",
@@ -53,11 +55,7 @@ export const principles = [
   ],
 ] as const;
 export const experience = [
-  [
-    "Education",
-    profile.education,
-    "Computer Science and Engineering graduate.",
-  ],
+  ["Education", profile.education, ""],
   [
     "Internship",
     "Backend Development Intern — OctaNet Services",

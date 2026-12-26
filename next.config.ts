@@ -1,4 +1,4 @@
-﻿import type { NextConfig } from "next";
+import type { NextConfig } from "next";
 
 // The statically rendered App Router embeds its hydration data in inline scripts.
 const policy = [
@@ -16,6 +16,12 @@ const policy = [
 const config: NextConfig = {
   poweredByHeader: false,
   devIndicators: false,
+  images: {
+    localPatterns: [
+      { pathname: "/*.webp", search: "" },
+      { pathname: "/*.png", search: "" },
+    ],
+  },
   async headers() {
     return [
       {
