@@ -34,9 +34,9 @@ export default function Hero() {
           {profile.role} <span>/</span> {profile.specialty}
         </p>
         <h1>
-          Built beneath
+          <span className="titleLine">Built beneath</span>
           <br />
-          <em>
+          <em className="titleLine">
             the surface<span>.</span>
           </em>
         </h1>

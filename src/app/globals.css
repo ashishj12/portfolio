@@ -2,6 +2,7 @@
   --paper: #f2f0e9;
   --ink: #111;
   --red: #a82b25;
+  --accent: var(--red);
   --muted: #565650;
   --line: #1113;
   --subtle: #4c4c46;
@@ -76,11 +77,9 @@ summary {
   cursor: pointer;
   color: inherit;
 }
-a:hover,
-button:hover,
 .masthead [aria-current],
-h1 span,
-h2 span {
+h1 span:not(.titleLine),
+h2 span:not(.titleLine) {
   color: var(--red);
 }
 a:not(.identity) svg {
@@ -305,8 +304,8 @@ footer {
   background: #191a18;
   color: var(--paper);
   --line: #ffffff36;
+  --accent: #ec9184;
 }
-:is(.architecture, .contact, footer) :is(a, button):hover,
 .focused button,
 .contact h2 span {
   color: #ec9184;
@@ -876,20 +875,5 @@ footer {
   }
   .masthead {
     gap: 6px;
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  a,
-  button,
-  summary {
-    transition: color 0.2s;
-  }
-  a:not(.identity) svg {
-    transition: transform 0.3s;
-  }
-  .links a:hover svg,
-  .projectCopy a:hover svg,
-  .resume:hover svg {
-    transform: translate(2px, -2px);
   }
 }

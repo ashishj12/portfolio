@@ -1,4 +1,4 @@
-import { Canvas, useThree } from "@react-three/fiber";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useLayoutEffect, useRef, type RefObject } from "react";
 import { Color, Matrix4, type InstancedMesh, type Group } from "three";
 import { layers } from "@/content/profile";
@@ -6,6 +6,8 @@ import { layers } from "@/content/profile";
 type Props = {
   section: RefObject<HTMLElement | null>;
   active: number | null;
+  preview: number | null;
+  onPreview: (index: number | null) => void;
   select: (index: number | null) => void;
   ready: (value: boolean) => void;
 };
@@ -60,8 +62,11 @@ for (let i = 0; i < 10; i++) {
   parts[3].push([-0.92 + i * 0.32, 0.31, 0, 0.16, 0.47, 2.83, paper]);
   parts[0].push([-1.44 + i * 0.195, 0.12, -0.45, 0.09, 0.1, 1.22, gray]);
 }
+const accent = new Color(red);
+const slabTint = new Color();
 // Each floor moves and responds to clicks independently. The blocks within it move together.
-function Floor({ blocks, highlight }: { blocks: Block[]; highlight: boolean }) {
+function Floor({ blocks, emphasis }: { blocks: Block[]; emphasis: number }) {
+  const intensity = useRef(0);
   const mesh = useRef<InstancedMesh>(null);
   const invalidate = useThree((state) => state.invalidate);
   useLayoutEffect(() => {
@@ -74,13 +79,29 @@ function Floor({ blocks, highlight }: { blocks: Block[]; highlight: boolean }) {
         index,
         matrix.makeScale(width, height, depth).setPosition(x, y, z),
       );
-      batch.setColorAt(index, tint.set(index === 0 && highlight ? red : color));
+      batch.setColorAt(index, tint.set(color));
     });
     batch.instanceMatrix.needsUpdate = true;
     if (batch.instanceColor) batch.instanceColor.needsUpdate = true;
     batch.computeBoundingSphere();
     invalidate();
-  }, [blocks, highlight, invalidate]);
+  }, [blocks, invalidate]);
+
+  // Request frames only until the selected slab reaches its target tint.
+  useFrame((_, delta) => {
+    const batch = mesh.current;
+    if (!batch || intensity.current === emphasis) return;
+    const next =
+      emphasis +
+      (intensity.current - emphasis) * Math.exp(-16 * Math.min(delta, 0.05));
+    intensity.current = Math.abs(next - emphasis) < 0.005 ? emphasis : next;
+    batch.setColorAt(
+      0,
+      slabTint.set(blocks[0][6]).lerp(accent, intensity.current),
+    );
+    if (batch.instanceColor) batch.instanceColor.needsUpdate = true;
+    invalidate();
+  });
   return (
     <instancedMesh ref={mesh} args={[undefined, undefined, blocks.length]}>
       <boxGeometry />
@@ -88,7 +109,14 @@ function Floor({ blocks, highlight }: { blocks: Block[]; highlight: boolean }) {
     </instancedMesh>
   );
 }
-function Assembly({ section, active, select, ready }: Props) {
+function Assembly({
+  section,
+  active,
+  preview,
+  onPreview,
+  select,
+  ready,
+}: Props) {
   const assembly = useRef<Group>(null);
   const gl = useThree((state) => state.gl);
   const invalidate = useThree((state) => state.invalidate);
@@ -153,12 +181,20 @@ function Assembly({ section, active, select, ready }: Props) {
       {parts.map((floor, i) => (
         <group
           key={layers[i][0]}
+          onPointerOver={(event) => {
+            event.stopPropagation();
+            if (event.pointerType === "mouse") onPreview(i);
+          }}
+          onPointerOut={() => onPreview(null)}
           onClick={(event) => {
             event.stopPropagation();
             select(active === i ? null : i);
           }}
         >
-          <Floor blocks={floor} highlight={active === i} />
+          <Floor
+            blocks={floor}
+            emphasis={active === i ? 1 : preview === i ? 0.4 : 0}
+          />
           {[
             [-1.8, 1.35],
             [1.96, -1.32],

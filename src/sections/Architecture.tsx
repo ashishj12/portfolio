@@ -73,6 +73,7 @@ export default function Architecture() {
   const [enabled, setEnabled] = useState(false);
   const [ready, setReady] = useState(false);
   const [active, select] = useState<number | null>(null);
+  const [preview, setPreview] = useState<number | null>(null);
   useEffect(() => {
     const element = model.current;
     if (!element) return;
@@ -84,6 +85,7 @@ export default function Architecture() {
     function update() {
       if (!media.matches) {
         setEnabled(false);
+        setPreview(null);
         setReady(false);
         return;
       }
@@ -123,6 +125,8 @@ export default function Architecture() {
                 <Sculpture
                   section={section}
                   active={active}
+                  preview={preview}
+                  onPreview={setPreview}
                   select={select}
                   ready={setReady}
                 />
@@ -147,12 +151,28 @@ export default function Architecture() {
             return (
               <li
                 key={title}
-                className={active === i && ready ? "focused" : ""}
+                className={
+                  ready && active === i
+                    ? "focused"
+                    : ready && preview === i
+                      ? "preview"
+                      : ""
+                }
               >
                 <h3>
                   {ready ? (
                     <button
                       aria-pressed={active === i}
+                      aria-describedby={"layer-" + i}
+                      onFocus={(event) => {
+                        if (event.currentTarget.matches(":focus-visible"))
+                          setPreview(i);
+                      }}
+                      onBlur={() => setPreview(null)}
+                      onPointerEnter={(event) => {
+                        if (event.pointerType === "mouse") setPreview(i);
+                      }}
+                      onPointerLeave={() => setPreview(null)}
                       onClick={() => select(active === i ? null : i)}
                     >
                       {label}
@@ -161,7 +181,7 @@ export default function Architecture() {
                     label
                   )}
                 </h3>
-                <p>{description}</p>
+                <p id={"layer-" + i}>{description}</p>
               </li>
             );
           })}

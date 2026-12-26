@@ -1,0 +1,331 @@
+/* Motion is opt-in. The unanimated page is also the final frame. */
+@media (hover: hover) {
+  :is(a, button, summary):hover {
+    color: var(--accent);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root {
+    --settle: cubic-bezier(0.22, 1, 0.36, 1);
+    --feedback: 120ms;
+    --hover: 240ms;
+    --title: 740ms;
+    --image: 880ms;
+  }
+  @keyframes title-in {
+    from {
+      clip-path: inset(-10% -8% 96%);
+      translate: 0 0.24em;
+      opacity: 0.48;
+    }
+    to {
+      clip-path: inset(-20% -8% -22%);
+      translate: 0;
+      opacity: 1;
+    }
+  }
+  @keyframes rule-in {
+    from {
+      transform: scaleX(0);
+    }
+  }
+  @keyframes note-in {
+    from {
+      opacity: 0.32;
+      translate: -0.5em 0;
+    }
+  }
+  @keyframes ink-in {
+    from {
+      opacity: 0.38;
+    }
+  }
+  @keyframes uncover {
+    from {
+      clip-path: inset(0 0 var(--crop, 68%));
+      opacity: 0.65;
+    }
+    to {
+      clip-path: inset(0);
+    }
+  }
+
+  .titleLine {
+    display: inline-block;
+  }
+  .intro .titleLine,
+  .contact.entering .titleLine,
+  .case h1,
+  .architecture h2.entering {
+    animation: title-in var(--title) var(--settle) backwards;
+  }
+  .intro em.titleLine,
+  .contact.entering em.titleLine {
+    animation-delay: 95ms;
+  }
+  .role::before,
+  .entering.label::before,
+  .masthead::after {
+    transform-origin: left;
+    animation: rule-in 620ms var(--settle) backwards;
+  }
+  .role,
+  .entering.label,
+  .caseHead > div:first-child,
+  .entering.sectionTitle p {
+    animation: note-in 540ms var(--settle) backwards;
+  }
+  .masthead > nav,
+  .lead .links,
+  .scroll,
+  .summary,
+  .print svg,
+  .caseHead .links,
+  .closing.entering,
+  footer.entering {
+    animation: ink-in 460ms ease-out 100ms backwards;
+  }
+  .lead .links,
+  .scroll,
+  .print svg {
+    animation-delay: 200ms;
+  }
+  .case .visual,
+  #work .visual.entering {
+    animation: uncover var(--image) var(--settle) backwards;
+  }
+  #work .visual.entering + .projectCopy small,
+  .caseBody section.entering h2,
+  .flow.entering small,
+  .entry.entering small,
+  .entering dt {
+    animation: note-in 520ms var(--settle) backwards;
+  }
+  .thinking li.entering,
+  .entry.entering,
+  dl div.entering {
+    position: relative;
+    border-top-color: transparent;
+  }
+  :is(.thinking li, .entry, dl div).entering::before {
+    content: "";
+    position: absolute;
+    top: -1px;
+    inset-inline: 0;
+    height: 1px;
+    background: var(--line);
+    transform-origin: left;
+    animation: rule-in 800ms var(--settle);
+  }
+  .flow.entering li:nth-child(2) small {
+    animation-delay: 60ms;
+  }
+  .flow.entering li:nth-child(3) small {
+    animation-delay: 120ms;
+  }
+  .flow.entering li:nth-child(4) small {
+    animation-delay: 180ms;
+  }
+
+  a,
+  button,
+  summary {
+    transition:
+      color var(--hover),
+      scale var(--feedback) var(--settle);
+  }
+  :is(a, button, summary):active {
+    scale: 0.982;
+  }
+  a:not(.identity) svg {
+    transition: translate var(--hover) var(--settle);
+  }
+  a:is(:focus-visible, :active) svg {
+    translate: var(--dx, 2px) var(--dy, -2px);
+  }
+  .back {
+    --dx: -4px;
+    --dy: 0px;
+  }
+  .scroll,
+  .lead .links a:first-child {
+    --dx: 0px;
+    --dy: 3px;
+  }
+  footer a {
+    --dx: 0px;
+    --dy: -3px;
+  }
+  :where(nav, .projectCopy h3, .endCase, footer) a,
+  .email,
+  .back,
+  .links a,
+  .textLink {
+    position: relative;
+  }
+  :where(nav, .projectCopy h3, .endCase, footer) a::after,
+  :where(.email, .back, .links a, .textLink, .resume)::after {
+    content: "";
+    pointer-events: none;
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0.18em;
+    height: 1px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform var(--hover) var(--settle);
+  }
+  nav a::after,
+  .resume::after,
+  footer a::after,
+  .back::after {
+    bottom: calc(50% - 0.95em);
+  }
+  .projectCopy h3 a::after {
+    bottom: -0.06em;
+    right: 0.95em;
+    height: 2px;
+  }
+  .links a::after,
+  .textLink::after {
+    bottom: -1px;
+    background: var(--accent);
+    height: 2px;
+  }
+  :is(a, button):is([aria-current], :focus-visible, :active)::after {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+
+  .mobileMenu summary svg {
+    grid-area: 1/1;
+    transition:
+      rotate var(--hover) var(--settle),
+      opacity var(--feedback);
+  }
+  .mobileMenu summary {
+    display: grid;
+    place-items: center;
+  }
+  .mobileMenu[open] svg:first-child,
+  .mobileMenu:not([open]) svg:last-child {
+    display: block;
+    opacity: 0;
+    rotate: -35deg;
+  }
+  @supports selector(details::details-content) {
+    .mobileMenu::details-content {
+      transition: content-visibility 180ms allow-discrete;
+    }
+    .mobileMenu nav {
+      opacity: 0;
+      clip-path: inset(0 0 100%);
+      transition:
+        clip-path 180ms var(--settle),
+        opacity 150ms;
+    }
+    .mobileMenu[open] nav {
+      opacity: 1;
+      clip-path: inset(0);
+    }
+    .mobileMenu:not([open]) nav {
+      pointer-events: none;
+    }
+  }
+
+  .exhibit small,
+  .exhibit p {
+    transition:
+      translate 320ms var(--settle),
+      color var(--hover);
+  }
+  .exhibit .focused small,
+  .exhibit button:focus-visible small {
+    translate: 4px 0;
+  }
+  .exhibit .focused p {
+    color: var(--paper);
+    animation: note-in 360ms var(--settle);
+  }
+  .exhibit .hint,
+  .model canvas {
+    animation: ink-in 300ms ease-out;
+  }
+  .exhibit .preview button {
+    color: var(--accent);
+  }
+  #work .visual > * {
+    transition: scale 540ms var(--settle);
+  }
+  #work article:focus-within .visual > * {
+    scale: 1.015;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    a:not(.identity):hover svg {
+      translate: var(--dx, 2px) var(--dy, -2px);
+    }
+    :is(a, button):hover::after {
+      transform: scaleX(1);
+      transform-origin: left;
+    }
+    #work article:has(.visual:hover, h3 a:hover, .links a:hover) .visual > * {
+      scale: 1.025;
+    }
+    dt {
+      transition: color var(--hover);
+    }
+    dl div:hover dt {
+      color: var(--red);
+    }
+  }
+  @supports (animation-timeline: scroll()) {
+    @keyframes reading {
+      from {
+        transform: scaleX(0);
+      }
+      to {
+        transform: scaleX(1);
+      }
+    }
+    .masthead::before {
+      content: "";
+      position: absolute;
+      inset-inline: var(--margin);
+      bottom: 0;
+      height: 1px;
+      background: var(--red);
+      transform-origin: left;
+      animation: reading linear both;
+      animation-timeline: scroll(root);
+    }
+    @media (min-width: 1051px) and (pointer: fine) {
+      @keyframes print-depth {
+        to {
+          translate: 0 4%;
+        }
+      }
+      .intro {
+        view-timeline-name: --opening;
+      }
+      .print {
+        animation: print-depth linear both;
+        animation-timeline: --opening;
+        animation-range: exit 0% exit 100%;
+      }
+    }
+  }
+  @media (max-width: 760px), (pointer: coarse) {
+    :root {
+      --title: 520ms;
+      --image: 560ms;
+      --crop: 12%;
+    }
+    .lead .links,
+    .scroll,
+    .print svg {
+      animation-delay: 90ms;
+    }
+  }
+}

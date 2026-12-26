@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import { profile } from "@/content/profile";
+import ChapterMotion from "@/ui/ChapterMotion";
 import "./globals.css";
+import "./motion.css";
 
 const manrope = localFont({
   src: "../../node_modules/@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2",
@@ -63,6 +65,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           }}
         />
         {children}
+        <ChapterMotion />
       </body>
     </html>
   );

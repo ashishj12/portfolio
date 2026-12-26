@@ -70,9 +70,9 @@ export default function Home() {
         <section className="chapter contact" id="contact">
           <p className="label">The next chapter</p>
           <h2>
-            Good systems begin
+            <span className="titleLine">Good systems begin</span>
             <br />
-            <em>
+            <em className="titleLine">
               with good questions<span>.</span>
             </em>
           </h2>

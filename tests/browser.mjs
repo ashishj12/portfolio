@@ -18,6 +18,12 @@ try {
   await model.waitFor();
   await model.evaluate((el) => el.scrollIntoView({ block: "center" }));
   await page.waitForFunction(() => document.querySelector(".exhibit button"));
+  const first = page.locator(".exhibit button").first();
+  await first.hover();
+  await page.locator(".preview button").first().waitFor();
+  assert.equal(await first.getAttribute("aria-pressed"), "false");
+  await page.mouse.move(0, 0);
+  await page.locator(".preview").waitFor({ state: "detached" });
   const rect = await model.boundingBox();
   assert(rect.width > 300 && rect.height > 300);
   await page.mouse.click(rect.x + rect.width / 2, rect.y + rect.height / 2);
@@ -39,6 +45,7 @@ try {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.locator(".staticModel").waitFor();
   assert.equal(await page.locator("canvas").count(), 0);
+  assert.equal(await page.evaluate(() => document.getAnimations().length), 0);
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await model.waitFor();
   await page.setViewportSize({ width: 390, height: 844 });
@@ -54,6 +61,21 @@ try {
   await page.waitForURL("**/work/mockmate");
   await page.locator(".case .back").first().click();
   await page.waitForURL("**/#mockmate");
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const title = page.locator("#mockmate h3 a");
+  await title.hover();
+  await page.waitForFunction(
+    () => {
+      const link = document.querySelector("#mockmate h3 a");
+      return (
+        link &&
+        getComputedStyle(link, "::after").transform ===
+          "matrix(1, 0, 0, 1, 0, 0)"
+      );
+    },
+    null,
+    { timeout: 3000 },
+  );
   verify();
   console.log(
     "3D selection, keyboard input, context loss and restore, reduced motion, resize and mobile navigation passed",
