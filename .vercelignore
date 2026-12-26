@@ -1,0 +1,7 @@
+legacy/
+tests/
+.test-output/
+.cache/
+*.zip
+*.log
+

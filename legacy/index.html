@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ashish Kumar — Software Engineer & Backend Developer</title>
+    <meta
+      name="description"
+      content="Explore Ashish Kumar’s backend engineering projects, REST APIs, database work and AI integrations."
+    />
+    <meta name="theme-color" content="#08090b" />
+    <link rel="icon" href="mark.svg" />
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="app.js"></script>
+  </head>
+  <body>
+    <svg xmlns="http://www.w3.org/2000/svg" class="defs" aria-hidden="true">
+      <defs>
+        <symbol id="arrow" viewBox="0 0 24 24">
+          <path d="M4 12h16m-7-7 7 7-7 7" />
+        </symbol>
+        <symbol id="cube" viewBox="0 0 24 24">
+          <path
+            d="M12 1 22 6.5v11L12 23 2 17.5v-11L12 1Zm0 22V12L2 6.5M12 12l10-5.5"
+          />
+        </symbol>
+      </defs>
+    </svg>
+    <a class="skip" href="#main">Skip navigation</a>
+    <header>
+      <a href="#home" aria-label="Ashish Kumar home"
+        ><img src="mark.svg" alt="" width="64" height="40"
+      /></a>
+      <nav aria-label="Main">
+        <a href="#home" aria-current="location">Home</a
+        ><a href="#about">About</a><a href="#projects">Projects</a
+        ><a href="#skills">Skills</a><a href="#experience">Experience</a>
+      </nav>
+      <a class="btn contact" href="#contact"
+        >Get in touch <svg class="up"><use href="#arrow" /></svg
+      ></a>
+      <button id="menu" aria-expanded="false" aria-label="Navigation menu">
+        <span></span><span></span>
+      </button>
+    </header>
+    <main id="main">
+      <section id="home">
+        <div class="art">
+          <img src="chamber.webp" alt="" fetchpriority="high" /><canvas
+            id="dust"
+            aria-hidden="true"
+          ></canvas>
+        </div>
+        <div class="intro">
+          <div class="status micro"><i></i>Available for work</div>
+          <h1>Ashish<br />Kumar<span>.</span></h1>
+          <p>Software Engineer <b>/</b> Backend Developer</p>
+          <div class="actions">
+            <a href="#projects" class="btn primary"
+              >View projects <svg><use href="#arrow" /></svg
+            ></a>
+            <a href="../public/Ashish-Resume.pdf" download class="btn"
+              >Resume
+              <svg viewBox="0 0 24 24">
+                <path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5" /></svg
+            ></a>
+          </div>
+        </div>
+        <div class="rail micro">
+          <a href="#about"
+            ><svg viewBox="0 0 20 30">
+              <rect x="2" y="1" width="16" height="27" rx="8" />
+              <path d="M10 7v6" stroke="#ff762c" stroke-width="2" /></svg
+            >Scroll to explore</a
+          >
+          <div class="rule"></div>
+          <button id="inspect">
+            <svg><use href="#cube" /></svg>Explore in 3D
+          </button>
+          <button id="motion" aria-label="Pause motion">
+            <svg viewBox="0 0 24 24">
+              <path d="M8 5v14M16 5v14" stroke-width="3" />
+            </svg>
+          </button>
+        </div>
+      </section>
+      <section class="block" id="about">
+        <div class="micro label">01 / About</div>
+        <div>
+          <h2>Behind the systems<span>.</span></h2>
+          <p>
+            I'm Ashish, a software engineer focused on the backend. I build REST
+            APIs, design database schemas and connect AI models to applications.
+          </p>
+          <p>
+            I'm particularly interested in distributed systems, cloud-native
+            software and how design decisions shape the reliability of a
+            service.
+          </p>
+          <div class="facts">
+            <div>
+              <small>Education</small>B.Tech in Computer Science and Engineering
+            </div>
+            <div>
+              <small>Achievement</small>First place in a college-level hackathon
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="block" id="projects">
+        <div class="micro label">02 / Projects</div>
+        <div>
+          <h2>Selected work<span>.</span></h2>
+          <details open>
+            <summary>MockMate</summary>
+            <p>
+              A career coaching backend that connects Gemini to résumé reviews,
+              cover letters and mock interviews. Spring Security validates JWTs,
+              and Flyway manages PostgreSQL schema changes.
+            </p>
+            <small>Java / Spring Boot / PostgreSQL / Gemini</small
+            ><a class="source" href="https://github.com/ashishj12/mockmate"
+              >View on GitHub ↗</a
+            >
+          </details>
+          <details>
+            <summary>EduTrack</summary>
+            <p>
+              An attendance system that connects an Express API to a facial
+              recognition pipeline. Role-based permissions separate student,
+              faculty and administrator access.
+            </p>
+            <small>Node.js / Express.js / MongoDB / Docker</small
+            ><a class="source" href="https://github.com/ashishj12/EduTrack"
+              >View on GitHub ↗</a
+            >
+          </details>
+          <details>
+            <summary>AI Learning Adventure</summary>
+            <p>
+              An interactive introduction to AI through missions, quizzes and
+              flashcards. The tutor switches to topic-specific guidance if the
+              AI provider times out. Server-side checks keep draft missions
+              private.
+            </p>
+            <small>Next.js / TypeScript / SQLite / Zod</small
+            ><a
+              class="source"
+              href="https://github.com/ashishj12/ai-learning-adventure"
+              >View on GitHub ↗</a
+            >
+          </details>
+        </div>
+      </section>
+      <section class="block" id="skills">
+        <div class="micro label">03 / Skills</div>
+        <div>
+          <h2>Technical stack<span>.</span></h2>
+          <div class="facts stack">
+            <div><small>Languages</small>Java, JavaScript, TypeScript</div>
+            <div>
+              <small>Backend</small>Spring Boot, Spring Security, Spring Data
+              JPA, Node.js, Express.js
+            </div>
+            <div>
+              <small>Databases</small>PostgreSQL, MongoDB, MySQL, Flyway
+            </div>
+            <div>
+              <small>APIs & access</small>REST APIs, JWT, RBAC, Swagger, Postman
+            </div>
+            <div>
+              <small>Frontend & AI</small>React.js, Next.js, Gemini AI
+              integration
+            </div>
+            <div><small>Tools</small>Docker, Git, GitHub</div>
+          </div>
+        </div>
+      </section>
+      <section class="block" id="experience">
+        <div class="micro label">04 / Experience</div>
+        <div>
+          <h2>OctaNet Services<span>.</span></h2>
+          <h3>Backend Development Intern</h3>
+          <small>Remote / Three months</small>
+          <p>
+            I developed REST APIs, wrote MongoDB queries and worked with indexes
+            while implementing backend features.
+          </p>
+        </div>
+      </section>
+      <section class="block" id="contact">
+        <div class="micro label">05 / Contact</div>
+        <div>
+          <h2>Get in touch<span>.</span></h2>
+          <p>
+            I'm looking for Software Engineer and Backend Developer roles where
+            I can contribute to reliable systems and grow as an engineer.
+          </p>
+          <a class="email" href="mailto:jangidashish38@gmail.com"
+            >jangidashish38@gmail.com ↗</a
+          >
+          <footer>
+            <a href="https://github.com/ashishj12">GitHub ↗</a
+            ><a href="https://linkedin.com/in/ashish-kumar86j">LinkedIn ↗</a
+            ><a href="#home">Back to top ↑</a>
+          </footer>
+        </div>
+      </section>
+    </main>
+    <dialog aria-labelledby="coreTitle">
+      <div class="panel">
+        <button id="close" aria-label="Close">×</button>
+        <div class="micro label">Interactive model</div>
+        <h2 id="coreTitle">System core<span>.</span></h2>
+        <canvas
+          id="model"
+          tabindex="0"
+          aria-label="3D core. Drag or use the arrow keys to rotate."
+        ></canvas>
+        <small>Drag or use arrow keys to rotate</small>
+        <label
+          >Separate layers <input type="range" min="0" max="100" value="25"
+        /></label>
+        <div class="choices">
+          <button>API</button><button>Data</button><button>AI</button>
+        </div>
+        <p id="info" aria-live="polite"></p>
+        <a href="#projects" id="related" class="source"></a>
+      </div>
+    </dialog>
+  </body>
+</html>
+

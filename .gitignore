@@ -1,0 +1,14 @@
+﻿node_modules/
+.next/
+.vercel/
+.cache/
+.test-output/
+coverage/
+.env*
+*.local
+*.log
+*.zip
+*.tsbuildinfo
+next-env.d.ts
+.DS_Store
+Thumbs.db

@@ -1,0 +1,164 @@
+"use client";
+import dynamic from "next/dynamic";
+import { Component, useEffect, useRef, useState, type ReactNode } from "react";
+import { layers } from "@/content/profile";
+const Sculpture = dynamic(() => import("@/scenes/Sculpture"), { ssr: false });
+
+class Boundary extends Component<
+  { children: ReactNode; onError: () => void },
+  { failed: boolean }
+> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  componentDidCatch() {
+    this.props.onError();
+  }
+  render() {
+    return this.state.failed ? null : this.props.children;
+  }
+}
+function Diagram() {
+  return (
+    <svg
+      className="staticModel"
+      viewBox="0 0 520 520"
+      role="img"
+      aria-label="Five software layers from the interface down to external services"
+    >
+      {[4, 3, 2, 1, 0].map((i) => (
+        <g key={i} transform={"translate(0 " + i * 80 + ")"}>
+          <path
+            d="M39 96 279 169 454 84v13l-175 86L39 108Z"
+            fill="#878782"
+            stroke="#171716"
+          />
+          <path
+            d="M39 96 222 16 454 84 279 169Z"
+            fill={i % 2 === 0 ? "#eceae2" : "#81817d"}
+            stroke="#191919"
+          />
+          <path
+            d="M39 96 279 169 279 183 39 108Z"
+            fill={i % 2 === 0 ? "#b6b4aa" : "#545451"}
+          />
+          <g
+            transform="matrix(1 .30 -1 .47 212 32)"
+            fill="none"
+            stroke="#252522"
+          >
+            <path d="M0 0H204V136H0ZM90 0V136M0 40H205M0 88H205" />
+            {Array.from({ length: 8 }, (_, j) => (
+              <path
+                key={j}
+                d={"M" + (113 + j * 10) + " 54v64"}
+                strokeWidth="3"
+              />
+            ))}
+            <path d="M23 107h41V19h92" stroke="#a82b25" strokeWidth="6" />
+          </g>
+          <path d="M415 97H480" stroke="#f2f0e9" />
+          <text x="489" y="102" fill="#f2f0e9" fontSize="16">
+            0{i + 1}
+          </text>
+        </g>
+      ))}
+    </svg>
+  );
+}
+export default function Architecture() {
+  const section = useRef<HTMLElement>(null);
+  const [enabled, setEnabled] = useState(false);
+  const [ready, setReady] = useState(false);
+  const [active, select] = useState<number | null>(null);
+  useEffect(() => {
+    const element = section.current;
+    if (!element) return;
+    const media = matchMedia(
+      "(min-width: 901px) and (prefers-reduced-motion: no-preference)",
+    );
+    let near = false;
+    let available: boolean | undefined;
+    function update() {
+      if (!media.matches) {
+        setEnabled(false);
+        setReady(false);
+        return;
+      }
+      if (!near) return;
+      if (available === undefined) {
+        const gl = document.createElement("canvas").getContext("webgl2");
+        available = !!gl;
+        gl?.getExtension("WEBGL_lose_context")?.loseContext();
+      }
+      setEnabled(available);
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      near = entry.isIntersecting;
+      update();
+    });
+    observer.observe(element);
+    media.addEventListener("change", update);
+    return () => {
+      observer.disconnect();
+      media.removeEventListener("change", update);
+    };
+  }, []);
+  return (
+    <section id="about" className="chapter architecture" ref={section}>
+      <p className="label">Beneath the interface</p>
+      <h2>
+        What you see is only
+        <br />
+        <em>part of the system.</em>
+      </h2>
+      <div className="exhibit">
+        <figure>
+          <div className="model">
+            {!ready && <Diagram />}
+            {enabled && (
+              <Boundary onError={() => setReady(false)}>
+                <Sculpture
+                  section={section}
+                  active={active}
+                  select={select}
+                  ready={setReady}
+                />
+              </Boundary>
+            )}
+          </div>
+          <figcaption>
+            Fig. 01 &nbsp; / &nbsp; Conceptual software architecture
+            {ready && (
+              <span className="hint">Select a layer to highlight it.</span>
+            )}
+          </figcaption>
+        </figure>
+        <ol>
+          {layers.map(([title, description], i) => (
+            <li key={title} className={active === i && ready ? "focused" : ""}>
+              <h3>
+                {ready ? (
+                  <button
+                    aria-pressed={active === i}
+                    onClick={() => select(active === i ? null : i)}
+                  >
+                    <small>0{i + 1}</small>
+                    {title}
+                  </button>
+                ) : (
+                  <>
+                    <small>0{i + 1}</small>
+                    {title}
+                  </>
+                )}
+              </h3>
+              <p>{description}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  );
+}
