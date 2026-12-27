@@ -878,3 +878,7 @@ footer {
     gap: 6px;
   }
 }
+
+:where(#home, main, .chapter)[tabindex="-1"]:focus {
+  outline: none;
+}

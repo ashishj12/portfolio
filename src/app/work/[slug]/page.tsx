@@ -5,6 +5,7 @@ import { projects } from "@/content/projects";
 import { profile } from "@/content/profile";
 import ProjectArt from "@/ui/ProjectArt";
 import Navigation from "@/ui/Navigation";
+import SectionLink from "@/ui/SectionLink";
 
 type Props = { params: Promise<{ slug: string }> };
 export function generateStaticParams() {
@@ -42,11 +43,11 @@ export default async function CasePage(props: Props) {
   return (
     <>
       <Navigation project />
-      <main className="case" id="main">
-        <Link href={"/#" + p.slug} className="back">
+      <main className="case" id="main" tabIndex={-1}>
+        <SectionLink href="/work" className="back">
           <ArrowLeft />
           Selected work
-        </Link>
+        </SectionLink>
         <h1>
           {p.name}
           <span>.</span>
@@ -122,10 +123,10 @@ export default async function CasePage(props: Props) {
           ))}
         </ol>
         <div className="endCase">
-          <Link className="back" href="/#work">
+          <SectionLink className="back" href="/work">
             <ArrowLeft />
             All projects
-          </Link>
+          </SectionLink>
           <Link href={"/work/" + next.slug}>
             Next / {next.name}
             <ArrowUpRight />

@@ -14,8 +14,7 @@ export const profile = {
   email: "jangidashish38@gmail.com",
   resume: "/Ashish-Resume.pdf",
   site: new URL(
-    process.env.NEXT_PUBLIC_SITE_URL ||
-      "https://portfolio-mu-ashen-74.vercel.app",
+    process.env.NEXT_PUBLIC_SITE_URL || "https://portfolio-cqkl.vercel.app/",
   ).origin,
 };
 export const layers = [
@@ -71,5 +70,5 @@ export const stack = [
   ["Data", "PostgreSQL, MongoDB, MySQL"],
   ["Frontend", "JavaScript, TypeScript, React, Next.js, Tailwind CSS"],
   ["Tools", "Docker, Git, GitHub, Flyway, Swagger, Postman"],
-  ["AI integration", "Gemini API"],
+  ["AI integration", "OpenAI API, LangChain, LLMs, embeddings, vector databases"],
 ] as const;

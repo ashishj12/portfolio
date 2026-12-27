@@ -79,9 +79,7 @@ export default function Architecture() {
   useEffect(() => {
     const element = model.current;
     if (!element) return;
-    const media = matchMedia(
-      "(min-width: 901px) and (prefers-reduced-motion: no-preference), (pointer: coarse) and (prefers-reduced-motion: no-preference)",
-    );
+    const media = matchMedia("(prefers-reduced-motion: no-preference)");
     let visible = false;
     let available: boolean | undefined;
     function update() {

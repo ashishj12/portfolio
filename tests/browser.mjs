@@ -12,7 +12,8 @@ try {
   await page.keyboard.press("Tab");
   assert(await page.locator(".skip:focus-visible").count());
   await page.keyboard.press("Enter");
-  await page.waitForURL("**/#main");
+  await page.locator("main:focus").waitFor();
+  assert.equal(page.url(), baseURL + "/");
   await page.locator(".scroll").click();
   const model = page.locator(".model canvas");
   await model.waitFor();
@@ -55,18 +56,37 @@ try {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await model.waitFor();
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.locator(".staticModel").waitFor();
-  assert.equal(await page.locator("canvas").count(), 0);
+  await model.waitFor();
+  await page.waitForFunction(
+    () => document.querySelector(".model canvas")?.clientWidth <= innerWidth,
+  );
+  assert.equal(await page.locator("canvas").count(), 1);
   await page.locator(".mobileMenu summary").click();
   await page.keyboard.press("Escape");
+  await page
+    .locator(".mobileMenu nav")
+    .waitFor({ state: "hidden", timeout: 1000 });
   assert.equal(await page.locator(".mobileMenu nav").isVisible(), false);
   await page.locator(".mobileMenu summary").click();
-  await page.locator('.mobileMenu a[href="#work"]').click();
-  await page.waitForURL("**/#work");
+  await page.locator('.mobileMenu a[href="/work"]').click();
+  await page.waitForURL("**/work");
   await page.locator("#mockmate h3 a").click();
   await page.waitForURL("**/work/mockmate");
   await page.locator(".case .back").first().click();
-  await page.waitForURL("**/#mockmate");
+  await page.waitForURL("**/work");
+  await page.locator("#work h2").waitFor();
+  await page.waitForFunction(
+    () =>
+      Math.abs(
+        document.querySelector("#work").getBoundingClientRect().top -
+          document.querySelector(".masthead").offsetHeight,
+      ) < 2,
+    null,
+    { timeout: 3000 },
+  );
+  await page.locator(".identity").click();
+  await page.waitForURL(baseURL + "/");
+  await page.waitForFunction(() => window.scrollY === 0);
   await page.setViewportSize({ width: 1440, height: 900 });
   const title = page.locator("#mockmate h3 a");
   await title.hover();
@@ -90,14 +110,51 @@ try {
   assert.equal(await preview.getAttribute("aria-expanded"), "false");
   await page.locator("#mockmate .notes summary").click();
   await page.locator("#mockmate .notes[open] p").waitFor({ timeout: 2000 });
-  await page.locator(".masthead > nav a[href='#work']").click();
-  await page.waitForURL("**/#work");
+  await page.locator(".masthead > nav a[href='/work']").click();
+  await page.waitForURL("**/work");
   await title.click();
   await page.locator(".case h1").waitFor();
   await page.goBack();
-  await page.waitForURL("**/#work");
+  await page.waitForURL("**/work");
   await page.locator("#work").waitFor({ timeout: 5000 });
   verify();
+  const phone = await browser.newPage({
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    isMobile: true,
+  });
+  const verifyPhone = monitor(phone);
+  await phone.goto(baseURL);
+  await phone.locator(".layerPicker").waitFor({ state: "attached" });
+  await phone.locator(".word").first().tap();
+  await phone.waitForFunction(
+    () =>
+      document.querySelector(".word").style.getPropertyValue("--lift") !== "",
+  );
+  const pose = () =>
+    phone.locator(".lead").evaluate((el) => getComputedStyle(el).translate);
+  const start = await pose();
+  await phone.evaluate(() => scrollTo(0, 240));
+  await phone.waitForFunction(
+    (initial) =>
+      getComputedStyle(document.querySelector(".lead")).translate !== initial,
+    start,
+    { timeout: 2000 },
+  );
+  await phone.evaluate(() => scrollTo(0, 0));
+  await phone.waitForFunction(
+    (initial) =>
+      getComputedStyle(document.querySelector(".lead")).translate === initial,
+    start,
+    { timeout: 2000 },
+  );
+  await phone.tap(".scroll");
+  await phone.locator(".model canvas").waitFor();
+  await phone.locator(".layerPicker button").nth(2).tap();
+  await phone.locator(".focused").waitFor();
+  await phone.tap("#mockmate .inspect");
+  await phone.locator('#mockmate .inspect[aria-expanded="true"]').waitFor();
+  verifyPhone();
   console.log(
     "3D selection, keyboard input, context loss and restore, reduced motion, resize and mobile navigation passed",
   );

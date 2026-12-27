@@ -1,11 +1,12 @@
 "use client";
-import Link from "next/link";
+import SectionLink, { useSectionRoute } from "./SectionLink";
 import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, Menu, X } from "lucide-react";
 import { profile } from "@/content/profile";
 const chapters = ["About", "Work", "Experience", "Contact"];
 const pages = ["Work", "About", "Experience", "Contact"];
 export default function Navigation({ project = false }: { project?: boolean }) {
+  useSectionRoute(project);
   const menu = useRef<HTMLDetailsElement>(null);
   const [active, setActive] = useState(project ? "Work" : "");
   useEffect(() => {
@@ -46,25 +47,36 @@ export default function Navigation({ project = false }: { project?: boolean }) {
     };
   }, [project]);
   const links = pages.map((title) => (
-    <Link
+    <SectionLink
       key={title}
       data-chapter={"0" + (chapters.indexOf(title) + 1)}
-      href={(project ? "/" : "") + "#" + title.toLowerCase()}
+      href={"/" + title.toLowerCase()}
       aria-current={active === title ? "location" : undefined}
       onClick={() => {
         if (menu.current) menu.current.open = false;
       }}
     >
       <span>{title}</span>
-    </Link>
+    </SectionLink>
   ));
   return (
     <>
-      <Link className="skip" href="#main">
+      <a
+        className="skip"
+        href="#main"
+        onClick={(event) => {
+          const main = document.getElementById("main");
+          if (main) {
+            event.preventDefault();
+            main.focus();
+            main.scrollIntoView();
+          }
+        }}
+      >
         Skip navigation
-      </Link>
+      </a>
       <header className="masthead">
-        <Link href={project ? "/" : "#home"} className="identity">
+        <SectionLink href="/" className="identity">
           <svg viewBox="0 0 36 32" width="34" aria-hidden="true">
             <path
               d="M0 10 21 0v7L0 17zm0 10L21 10v7L0 27zm8 6 13-6v6L8 32zM24 1l11 6v20l-11-6z"
@@ -72,7 +84,7 @@ export default function Navigation({ project = false }: { project?: boolean }) {
             />
           </svg>
           {profile.name}
-        </Link>
+        </SectionLink>
         <span className="folio" aria-hidden="true">
           <span key={active}>0{chapters.indexOf(active) + 1}</span> / 04
         </span>

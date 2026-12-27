@@ -38,7 +38,7 @@ Project illustrations support dragging, swiping and keyboard controls to reveal 
 
 ## Deploy to Vercel
 
-Import the repository root using the Next.js preset, Node.js 24 and the default output directory. Set `NEXT_PUBLIC_SITE_URL` to the public HTTPS origin before building. It defaults to `https://portfolio-mu-ashen-74.vercel.app`. Rebuild after changing it to update canonical URLs, structured data, robots.txt and the sitemap.
+Import the repository root using the Next.js preset, Node.js 24 and the default output directory. Set `NEXT_PUBLIC_SITE_URL` to the public HTTPS origin before building. It defaults to `https://portfolio-cqkl.vercel.app/`. Rebuild after changing it to update canonical URLs, structured data, robots.txt and the sitemap.
 
 GitHub Actions runs checks without deploying. Production headers in `next.config.ts` permit inline scripts and styles for static rendering and hydration. Review this policy before adding third-party scripts or user-generated HTML.
 

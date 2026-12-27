@@ -1,4 +1,4 @@
-import Link from "next/link";
+import SectionLink from "@/ui/SectionLink";
 import { ArrowUp, ArrowUpRight } from "lucide-react";
 import Hero from "@/sections/Hero";
 import Architecture from "@/sections/Architecture";
@@ -9,7 +9,7 @@ export default function Home() {
   return (
     <div id="home">
       <Navigation />
-      <main id="main">
+      <main id="main" tabIndex={-1}>
         <Hero />
         <Architecture />
         <Work />
@@ -103,9 +103,9 @@ export default function Home() {
         <span>
           {profile.name} / {profile.role}
         </span>
-        <Link href="#home">
+        <SectionLink href="/">
           Back to top <ArrowUp />
-        </Link>
+        </SectionLink>
       </footer>
     </div>
   );

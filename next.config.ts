@@ -22,6 +22,12 @@ const config: NextConfig = {
       { pathname: "/*.png", search: "" },
     ],
   },
+  async rewrites() {
+    return ["work", "about", "experience", "contact"].map((section) => ({
+      source: "/" + section,
+      destination: "/",
+    }));
+  },
   async headers() {
     return [
       {

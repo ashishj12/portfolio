@@ -1,9 +1,13 @@
 "use client";
-import { useRef, type PointerEvent } from "react";
+import { useEffect, useRef, type PointerEvent } from "react";
 
 export default function Headline() {
   const title = useRef<HTMLHeadingElement>(null);
+  const release = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(release.current), []);
   function reset() {
+    window.clearTimeout(release.current);
+    if (title.current) delete title.current.dataset.touch;
     for (const word of title.current?.querySelectorAll<HTMLElement>(".word") ??
       []) {
       word.style.removeProperty("--lift");
@@ -12,6 +16,11 @@ export default function Headline() {
   }
   function respond(event: PointerEvent<HTMLHeadingElement>) {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!event.isPrimary) return;
+    if (event.pointerType !== "mouse") {
+      window.clearTimeout(release.current);
+      event.currentTarget.dataset.touch = "";
+    }
     const box = event.currentTarget.getBoundingClientRect();
     const x = (event.clientX - box.left) / box.width;
     const y = (event.clientY - box.top) / box.height;
@@ -31,10 +40,13 @@ export default function Headline() {
       onPointerMove={respond}
       onPointerDown={respond}
       onPointerUp={(e) => {
-        if (e.pointerType !== "mouse") reset();
+        if (e.isPrimary && e.pointerType !== "mouse")
+          release.current = window.setTimeout(reset, 230);
       }}
       onPointerCancel={reset}
-      onPointerLeave={reset}
+      onPointerLeave={(e) => {
+        if (e.pointerType === "mouse") reset();
+      }}
     >
       <span className="titleLine">
         <span className="word">Built</span>{" "}

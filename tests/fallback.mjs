@@ -83,12 +83,17 @@ try {
     await page.locator("a.resume").getAttribute("href"),
     "/Ashish-Resume.pdf",
   );
-  await page.locator('.masthead>nav a[href="#about"]').click();
+  await page.locator('.masthead>nav a[href="/about"]').click();
   await page.locator(".staticModel").waitFor();
   assert.equal(await page.locator(".exhibit li").count(), 5);
   assert.equal(await page.locator("canvas").count(), 0);
-  await page.locator('.masthead>nav a[href="#contact"]').click();
-  await page.waitForURL("**/#contact");
+  await page.locator('.masthead>nav a[href="/contact"]').click();
+  await page.waitForURL("**/contact");
+  for (const section of ["work", "about", "experience", "contact"]) {
+    const route = await page.request.get(baseURL + "/" + section);
+    assert.equal(route.status(), 200);
+    assert.equal(route.url(), baseURL + "/" + section);
+  }
   const response = await page.request.get(baseURL + "/sitemap.xml");
   assert(response.ok());
   const sitemap = await response.text();
@@ -125,7 +130,7 @@ try {
       "detail overflow " + slug,
     );
     await page.locator(".endCase .back").click();
-    await page.waitForURL("**/#work");
+    await page.waitForURL("**/work");
     await decodeImages(page);
   }
   await page.locator("#work").evaluate((el) => el.scrollIntoView());
@@ -137,7 +142,7 @@ try {
   });
   await plain.goto(baseURL);
   await plain.locator(".mobileMenu summary").click();
-  await plain.locator('.mobileMenu a[href="#work"]').click();
+  await plain.locator('.mobileMenu a[href="/#work"]').click();
   await plain.locator("#geosense h3 a").click();
   await plain.waitForURL("**/work/geosense");
   assert.equal(await plain.locator(".caseBody section").count(), 4);

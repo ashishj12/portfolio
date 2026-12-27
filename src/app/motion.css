@@ -42,7 +42,7 @@
   }
   @keyframes uncover {
     from {
-      clip-path: inset(0 0 var(--crop, 68%));
+      clip-path: inset(0 0 68%);
       opacity: 0.65;
     }
     to {
@@ -296,18 +296,6 @@
       animation-timeline: scroll(root);
     }
   }
-  @media (max-width: 760px), (pointer: coarse) {
-    :root {
-      --title: 520ms;
-      --image: 560ms;
-      --crop: 12%;
-    }
-    .lead .links,
-    .scroll,
-    .print svg {
-      animation-delay: 90ms;
-    }
-  }
 }
 /* The overview and the system flow share one printed area. */
 .previewFrame {
@@ -527,7 +515,8 @@
     rotate: var(--tilt, 0deg);
     transition:
       translate 330ms var(--settle),
-      rotate 330ms var(--settle);
+      rotate 330ms var(--settle),
+      scale 330ms var(--settle);
   }
   .word + .word {
     animation-delay: 90ms;
@@ -539,10 +528,12 @@
   .intro em .word + .word {
     animation-delay: 225ms;
   }
-  .intro h1:active .word {
+  .intro h1:active .word,
+  .intro h1[data-touch] .word {
     transition-duration: 100ms;
   }
-  .intro h1:active .word:nth-child(even) {
+  .intro h1:active .word:nth-child(even),
+  .intro h1[data-touch] .word:nth-child(even) {
     scale: 1.03;
   }
   @keyframes index-in {
@@ -655,70 +646,91 @@
     #work article:has(.inspect:hover, .notes[open]) .visual > :is(img, svg) {
       scale: 1.085;
     }
-    .projectCopy h3 a {
-      transition:
-        translate 0.4s var(--settle),
-        color 0.22s;
-    }
-    #work article:has(.inspect:hover, .notes[open]) h3 a {
+  }
+  .projectCopy h3 a {
+    transition:
+      translate 0.4s var(--settle),
+      color 0.22s;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    #work article:has(.inspect:hover) h3 a {
       translate: 0.12em 0;
     }
+  }
+  #work
+    article:has(.inspect:active, .notes[open], .visual[data-inside="true"])
+    h3
+    a {
+    translate: 0.12em 0;
+  }
+  #work
+    article:has(.inspect:active, .notes[open], .visual[data-inside="true"])
+    .visual
+    > :is(img, svg) {
+    scale: 1.085;
   }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) {
-    @keyframes fold {
-      from {
-        clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
-      }
-      to {
-        clip-path: polygon(0 72%, 100% 14%, 100% 100%, 0 100%);
-        translate: 0 12%;
-      }
+  @keyframes fold {
+    from {
+      clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
     }
-    @keyframes retract {
-      to {
-        translate: 0 -10vh;
-        scale: 0.9;
-      }
+    to {
+      clip-path: polygon(0 72%, 100% 14%, 100% 100%, 0 100%);
+      translate: 0 12%;
     }
-    @keyframes trace {
-      from {
-        stroke-dashoffset: 760;
-      }
-      to {
-        stroke-dashoffset: 0;
-      }
+  }
+  @keyframes retract {
+    to {
+      translate: 0 -10vh;
+      scale: 0.9;
     }
-    @keyframes assemble {
-      from {
-        translate: 0 0.38em;
-        clip-path: inset(0 -5% 92%);
-      }
-      to {
-        translate: 0;
-        clip-path: inset(-15% -5% -20%);
-      }
+  }
+  @keyframes trace {
+    from {
+      stroke-dashoffset: 760;
     }
-    @keyframes plate {
-      from {
-        clip-path: inset(0 32% 0 0);
-      }
-      to {
-        clip-path: inset(0);
-      }
+    to {
+      stroke-dashoffset: 0;
     }
-    @keyframes conclude {
-      from {
-        translate: 0 35%;
-        scale: 0.92;
-      }
-      to {
-        translate: 0;
-        scale: 1;
-      }
+  }
+  @keyframes assemble {
+    from {
+      translate: 0 0.38em;
+      clip-path: inset(0 -5% 92%);
     }
+    to {
+      translate: 0;
+      clip-path: inset(-15% -5% -20%);
+    }
+  }
+  @keyframes plate {
+    from {
+      clip-path: inset(0 32% 0 0);
+    }
+    to {
+      clip-path: inset(0);
+    }
+  }
+  @keyframes conclude {
+    from {
+      translate: 0 35%;
+      scale: 0.92;
+    }
+    to {
+      translate: 0;
+      scale: 1;
+    }
+  }
+  .print svg path:first-child {
+    stroke-dasharray: 1100;
+  }
+  .lead {
+    transform-origin: left;
+  }
+  @supports (animation-timeline: view()) and
+    (animation-range: entry 0% entry 100%) {
     .intro {
       view-timeline-name: --opening;
     }
@@ -728,13 +740,11 @@
       animation-range: exit 0% exit 95%;
     }
     .lead {
-      transform-origin: left;
       animation: retract linear both;
       animation-timeline: --opening;
       animation-range: exit 0% exit 80%;
     }
     .print svg path:first-child {
-      stroke-dasharray: 1100;
       animation: trace linear both;
       animation-timeline: --opening;
       animation-range: exit 0% exit 48%;
@@ -769,7 +779,16 @@
     }
     @media (max-width: 760px) {
       .lead {
-        animation-name: none;
+        animation-timeline: scroll(root);
+        animation-range: 0px 72svh;
+      }
+      .print {
+        animation-timeline: scroll(root);
+        animation-range: 0px 94svh;
+      }
+      .print svg path:first-child {
+        animation-timeline: scroll(root);
+        animation-range: 0px 48svh;
       }
     }
   }
