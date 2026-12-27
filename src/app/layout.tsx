@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import { profile } from "@/content/profile";
-import SilkSpider from "@/ui/SilkSpider";
 import ChapterMotion from "@/ui/ChapterMotion";
 import "./globals.css";
 import "./motion.css";
@@ -66,7 +65,6 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       <body>
         {children}
         <ChapterMotion />
-        <SilkSpider />
       </body>
     </html>
   );

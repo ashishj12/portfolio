@@ -205,17 +205,6 @@ footer a,
   color: var(--muted);
   min-height: 32px;
 }
-.silk {
-  position: fixed;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 6;
-  pointer-events: none;
-}
-.silk > g {
-  filter: drop-shadow(0 1px 1px #f2f0e980);
-}
 .role,
 .label,
 .scroll,
@@ -1010,8 +999,7 @@ footer {
 @media (scripting: none) {
   .exhibit .layerPicker,
   .exhibit .hint,
-  .orrery span,
-  .silk {
+  .orrery span {
     display: none;
   }
 }

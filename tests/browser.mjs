@@ -155,9 +155,6 @@ try {
   const firstSheet = sculpture.locator("ellipse").first();
   const initial = await firstSheet.getAttribute("transform");
   await sculpture.tap();
-  await phone
-    .locator('.silk[visibility="visible"]')
-    .waitFor({ state: "attached", timeout: 2000 });
   assert.notEqual(await firstSheet.getAttribute("transform"), initial);
   await phone.tap(".scroll");
   await phone.locator(".model canvas").waitFor();
@@ -165,15 +162,6 @@ try {
   await phone.locator(".focused").waitFor();
   await phone.tap("#mockmate .inspect");
   await phone.locator('#mockmate .inspect[aria-expanded="true"]').waitFor();
-  await phone.emulateMedia({ reducedMotion: "reduce" });
-  await phone
-    .locator('.silk[visibility="hidden"]')
-    .waitFor({ state: "attached" });
-  await phone.tap("#mockmate .inspect");
-  assert.equal(
-    await phone.locator(".silk").getAttribute("visibility"),
-    "hidden",
-  );
   verifyPhone();
   console.log(
     "3D selection, keyboard input, context loss and restore, reduced motion, resize and mobile navigation passed",
