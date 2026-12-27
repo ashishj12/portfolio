@@ -1,3 +1,4 @@
+import StructuredData from "@/ui/StructuredData";
 import SectionLink from "@/ui/SectionLink";
 import { ArrowUp, ArrowUpRight } from "lucide-react";
 import Hero from "@/sections/Hero";
@@ -8,6 +9,7 @@ import { profile, principles, experience, stack } from "@/content/profile";
 export default function Home() {
   return (
     <div id="home">
+      <StructuredData />
       <Navigation />
       <main id="main" tabIndex={-1}>
         <Hero />
@@ -17,9 +19,9 @@ export default function Home() {
           <div>
             <p className="label">How I think</p>
             <h2>
-              The decisions
+              Decisions
               <br />
-              <em>behind the code.</em>
+              <em>behind the work.</em>
             </h2>
           </div>
           <ol>
@@ -69,12 +71,12 @@ export default function Home() {
           </div>
         </section>
         <section className="chapter contact" id="contact">
-          <p className="label">The next chapter</p>
+          <p className="label">Contact</p>
           <h2>
-            <span className="titleLine">Good systems begin</span>
+            <span className="titleLine">Have a project</span>
             <br />
             <em className="titleLine">
-              with good questions<span>.</span>
+              in mind<span>?</span>
             </em>
           </h2>
           <div className="closing">

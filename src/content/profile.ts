@@ -3,12 +3,12 @@ export const profile = {
   role: "Software Engineer",
   specialty: "Backend Developer",
   summary:
-    "I work on the systems behind the interface — APIs, databases and application logic. My current focus is Java, Spring Boot and backend development.",
+    "I’m Ashish Kumar, a backend developer. I build APIs with Java and Spring Boot and work with PostgreSQL and MongoDB.",
   education: "B.Tech in Computer Science and Engineering",
   learning:
     "Currently studying distributed systems and cloud-native development.",
   contact:
-    "I’m looking for a software engineering role where I can work on APIs and databases. If your team is hiring, I’d like to hear from you.",
+    "I’m looking for a backend engineering role. If you’re hiring or have a question about a project, email me.",
   github: "https://github.com/ashishj12",
   linkedin: "https://linkedin.com/in/ashish-kumar86j",
   email: "jangidashish38@gmail.com",
@@ -20,23 +20,23 @@ export const profile = {
 export const layers = [
   [
     "Interface",
-    "A form collects what the user wants to do. It also needs to show what happened when the request comes back.",
+    "In Relay CX, a customer describes a dropped connection in chat. The same screen shows the result of each check.",
   ],
   [
     "API",
-    "The endpoint checks the request format and the caller’s identity before passing the work along.",
+    "The API checks whether the customer can access the account they’re asking about.",
   ],
   [
     "Application logic",
-    "This is where the rules live. For example, Relay CX needs the customer’s confirmation before it opens a case.",
+    "Relay CX asks for confirmation before opening a support case. A suggestion from the assistant isn’t enough.",
   ],
   [
     "Data",
-    "The database keeps a record of the action. A migration describes how that record changes as the application evolves.",
+    "Relay CX uses SQLite and simulated accounts. A case record connects the support request to the right account.",
   ],
   [
     "External services",
-    "A model or a third-party API can time out. The application has to decide what it can still tell the user.",
+    "If a service times out, the customer needs to know which check failed and which results are still useful.",
   ],
 ] as const;
 export const principles = [
@@ -70,5 +70,8 @@ export const stack = [
   ["Data", "PostgreSQL, MongoDB, MySQL"],
   ["Frontend", "JavaScript, TypeScript, React, Next.js, Tailwind CSS"],
   ["Tools", "Docker, Git, GitHub, Flyway, Swagger, Postman"],
-  ["AI integration", "OpenAI API, LangChain, LLMs, embeddings, vector databases"],
+  [
+    "AI integration",
+    "OpenAI API, LangChain, LLMs, embeddings, vector databases",
+  ],
 ] as const;

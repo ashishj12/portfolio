@@ -73,14 +73,14 @@
   .lead .links,
   .scroll,
   .summary,
-  .print svg,
+  .orrery > svg,
   .caseHead .links,
   footer.entering {
     animation: ink-in 460ms ease-out 100ms backwards;
   }
   .lead .links,
   .scroll,
-  .print svg {
+  .orrery > svg {
     animation-delay: 200ms;
   }
   .case .visual {
@@ -453,17 +453,6 @@
   }
 }
 @media (max-width: 760px) {
-  .folio {
-    display: block;
-    position: absolute;
-    right: var(--margin);
-    top: calc(100% - 16px);
-    background: var(--paper);
-    padding: 2px 6px;
-    pointer-events: none;
-    font-size: 10px;
-  }
-
   .mobileMenu nav a {
     border-bottom: 1px solid var(--line);
     gap: 1em;
@@ -673,12 +662,8 @@
 
 @media (prefers-reduced-motion: no-preference) {
   @keyframes fold {
-    from {
-      clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
-    }
     to {
-      clip-path: polygon(0 72%, 100% 14%, 100% 100%, 0 100%);
-      translate: 0 12%;
+      scale: 0.88;
     }
   }
   @keyframes retract {
@@ -723,7 +708,7 @@
       scale: 1;
     }
   }
-  .print svg path:first-child {
+  .orrery .dial {
     stroke-dasharray: 1100;
   }
   .lead {
@@ -735,6 +720,7 @@
       view-timeline-name: --opening;
     }
     .print {
+      transform-origin: center;
       animation: fold linear both;
       animation-timeline: --opening;
       animation-range: exit 0% exit 95%;
@@ -744,7 +730,7 @@
       animation-timeline: --opening;
       animation-range: exit 0% exit 80%;
     }
-    .print svg path:first-child {
+    .orrery .dial {
       animation: trace linear both;
       animation-timeline: --opening;
       animation-range: exit 0% exit 48%;
@@ -786,7 +772,7 @@
         animation-timeline: scroll(root);
         animation-range: 0px 94svh;
       }
-      .print svg path:first-child {
+      .orrery .dial {
         animation-timeline: scroll(root);
         animation-range: 0px 48svh;
       }

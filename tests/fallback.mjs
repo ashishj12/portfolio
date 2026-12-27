@@ -35,6 +35,19 @@ try {
     home.headers()["referrer-policy"],
     "strict-origin-when-cross-origin",
   );
+  const card = await page.request.get(baseURL + "/share.png");
+  assert.equal(card.headers()["content-type"], "image/png");
+  const structuredData = async () =>
+    JSON.parse(
+      await page
+        .locator('script[type="application/ld+json"]')
+        .first()
+        .textContent(),
+    )["@graph"];
+  const [author, profile] = await structuredData();
+  assert.equal(author.name, "Ashish Kumar");
+  assert.equal(profile.mainEntity["@id"], author["@id"]);
+  assert.equal(profile.hasPart.length, 4);
   const resume = await page.request.get(baseURL + "/Ashish-Resume.pdf");
   assert(resume.ok());
   assert.match(resume.headers()["content-type"], /^application\/pdf/);
@@ -114,6 +127,12 @@ try {
       .first()
       .click();
     await page.waitForURL("**/work/" + slug);
+    const [, detail] = await structuredData();
+    assert(detail.url.endsWith("/work/" + slug));
+    assert.equal(
+      detail.mainEntity.codeRepository,
+      await page.locator(".caseHead a").first().getAttribute("href"),
+    );
     assert.equal(await page.locator(".caseBody section").count(), 4);
     assert.equal(await page.locator(".flow li").count(), 4);
     assert.match(

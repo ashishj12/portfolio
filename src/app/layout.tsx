@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import { profile } from "@/content/profile";
+import SilkSpider from "@/ui/SilkSpider";
 import ChapterMotion from "@/ui/ChapterMotion";
 import "./globals.css";
 import "./motion.css";
@@ -23,21 +24,33 @@ const plex = localFont({
   variable: "--plex",
   adjustFontFallback: false,
 });
-const title = profile.name + " — " + profile.role + " | " + profile.specialty;
+const title = profile.name + " — Backend Developer | Java & Spring Boot";
+const description =
+  "Ashish Kumar’s backend engineering portfolio. Explore Java and Spring Boot APIs, database design, four project case studies, internship experience and résumé.";
 export const metadata: Metadata = {
   metadataBase: new URL(profile.site),
   title,
-  description: profile.summary,
+  description,
+  authors: [{ name: profile.name, url: profile.site }],
+  twitter: {
+    card: "summary_large_image",
+    title,
+    description,
+    images: ["/share.png"],
+  },
   alternates: { canonical: "/" },
   openGraph: {
     title,
-    description: profile.summary,
+    description,
+    siteName: profile.name,
     type: "website",
     url: "/",
     images: [
       {
-        url: "/section.webp",
-        alt: "Concrete stairs and overlapping planes against a crimson sun",
+        url: "/share.png",
+        width: 1200,
+        height: 630,
+        alt: title,
       },
     ],
   },
@@ -51,21 +64,9 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       )}
     >
       <body>
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
-              "@context": "https://schema.org",
-              "@type": "Person",
-              name: profile.name,
-              jobTitle: profile.role,
-              url: profile.site,
-              sameAs: [profile.github, profile.linkedin],
-            }).replace(/</g, "\\u003c"),
-          }}
-        />
         {children}
         <ChapterMotion />
+        <SilkSpider />
       </body>
     </html>
   );

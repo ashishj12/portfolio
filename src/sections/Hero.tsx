@@ -1,36 +1,11 @@
 import SectionLink from "@/ui/SectionLink";
 import Headline from "@/ui/Headline";
-import Image from "next/image";
+import Orrery from "@/ui/Orrery";
 import { ArrowDown, ArrowUpRight } from "lucide-react";
 import { profile } from "@/content/profile";
 export default function Hero() {
   return (
     <section className="intro" aria-label="Introduction">
-      <div className="print" aria-hidden="true">
-        <Image
-          src="/section.webp"
-          alt=""
-          width="1800"
-          height="1720"
-          preload
-          sizes="(max-width:760px) 96vw, (max-width:1050px) 60vw, clamp(54vw, 98vh, 62vw)"
-        />
-        <svg
-          viewBox="0 0 900 860"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth=".65"
-        >
-          <path
-            d="M276 366H820M323 266V575M731 20V492M212 421 895 81M461 56V157M382 110h165"
-            opacity=".44"
-          />
-          <path
-            d="M315 366h16m-8-8v16M723 163h16m-8-8v16M454 110h14m-7-7v14"
-            strokeWidth="1.4"
-          />
-        </svg>
-      </div>
       <div className="lead">
         <p className="role">
           {profile.role} <span>/</span> {profile.specialty}
@@ -48,6 +23,9 @@ export default function Hero() {
             GitHub <ArrowUpRight />
           </a>
         </div>
+      </div>
+      <div className="print">
+        <Orrery />
       </div>
       <SectionLink href="/about" className="scroll">
         <ArrowDown />

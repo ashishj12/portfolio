@@ -47,7 +47,7 @@ function fallbackTimelines() {
   }
   track(".print", "fold", 0, 0.95, ".intro");
   track(".lead", "retract", 0, 0.8, ".intro");
-  track(".print svg path:first-child", "trace", 0, 0.48, ".intro");
+  track(".orrery .dial", "trace", 0, 0.48, ".intro");
   track(".architecture h2,.thinking h2", "assemble", 0, 1);
   track("#work .previewFrame .visual", "plate", 0, 0.8);
   track(".contact span.titleLine", "assemble", 0, 0.5, ".contact");

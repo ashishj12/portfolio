@@ -44,7 +44,7 @@ GitHub Actions runs checks without deploying. Production headers in `next.config
 
 ## Sources and licensing
 
-The opening print and architectural model use original geometry. The supplied résumé and the [MockMate screenshot](https://github.com/ashishj12/mockmate/blob/main/mockmate.png) remain with their respective owners.
+The rotating sculpture, AK monogram, swinging spider and architectural model use original geometry. The supplied résumé and the [MockMate screenshot](https://github.com/ashishj12/mockmate/blob/main/mockmate.png) remain with their respective owners.
 
 The two GeoSense images are stills from [Ashish Kumar’s project walkthrough](https://github.com/ashishj12/GeoSense/blob/HEAD/media/GeoSense.mp4) at 03:47 and 04:23. Contains modified Copernicus Sentinel data (2025). See [GeoSense data credits](https://github.com/ashishj12/GeoSense/blob/HEAD/docs/DATA_AND_LICENSES.md) for the underlying sources and terms.
 

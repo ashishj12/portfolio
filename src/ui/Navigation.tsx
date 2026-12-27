@@ -77,11 +77,8 @@ export default function Navigation({ project = false }: { project?: boolean }) {
       </a>
       <header className="masthead">
         <SectionLink href="/" className="identity">
-          <svg viewBox="0 0 36 32" width="34" aria-hidden="true">
-            <path
-              d="M0 10 21 0v7L0 17zm0 10L21 10v7L0 27zm8 6 13-6v6L8 32zM24 1l11 6v20l-11-6z"
-              fill="currentColor"
-            />
+          <svg viewBox="0 0 48 48" aria-hidden="true" width="36">
+            <use href="/icon.svg#monogram" />
           </svg>
           {profile.name}
         </SectionLink>

@@ -15,12 +15,12 @@ export default function Work() {
           </em>
         </h2>
         <p>
-          Four projects, from a Spring Boot migration to a tool for comparing
-          satellite images.
+          Each case study covers what I built, why I chose the tools and where
+          the project falls short.
         </p>
       </div>
       {projects.map((p, i) => (
-        <article key={p.slug} id={p.slug}>
+        <article key={p.slug} id={p.slug} aria-labelledby={p.slug + "-name"}>
           <ProjectPreview name={p.name} slug={p.slug} flow={p.flow}>
             <ProjectArt art={p.art} />
           </ProjectPreview>
@@ -28,7 +28,7 @@ export default function Work() {
             <small>
               0{i + 1} / {p.type}
             </small>
-            <h3>
+            <h3 id={p.slug + "-name"}>
               <Link href={"/work/" + p.slug}>
                 {p.name}
                 <ArrowUpRight />

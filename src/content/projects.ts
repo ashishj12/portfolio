@@ -34,10 +34,10 @@ export const projects: Project[] = [
     name: "MockMate",
     slug: "mockmate",
     contribution:
-      "I moved backend responsibilities out of Next.js into a Java API. I split the Spring Boot code into controllers, services and repositories so changes to an interview prompt don’t affect how I store a session.",
+      "I moved MockMate’s backend from Next.js to a Java API. I split the Spring Boot code into controllers, services and repositories so changes to an interview prompt don’t affect how I store a session.",
     limitation:
       "A resume score is a guide to revising a draft. It can’t predict how a particular employer will screen it. The linked Spring Boot repository covers the migration separately from the original application.",
-    type: "AI-powered career coaching platform",
+    type: "Interview practice and résumé reviews",
     summary:
       "MockMate reviews resumes, scores them for applicant tracking systems and generates cover letters. It also gives feedback on practice interviews.",
     challenge:
@@ -74,7 +74,7 @@ export const projects: Project[] = [
       "I connected a Next.js chat interface to a Python backend and simulated telecom services. I kept access checks and case creation in the API so a generated response alone can’t open a support case.",
     limitation:
       "The accounts and carrier responses are synthetic. Reviewer mode tests the service calls and permission checks, but it doesn’t test live Gemini inference.",
-    type: "AI-powered telecom customer support",
+    type: "Telecom support assistant",
     summary:
       "Customers can check a bill, investigate a dropped connection and confirm a support request. The accounts and telecom services are simulated.",
     challenge:
@@ -113,13 +113,13 @@ export const projects: Project[] = [
       "I aligned satellite observations on a common grid in Python and measured the usable area. In the viewer, I paired each result with the images behind it.",
     limitation:
       "In the saved water example, the estimated increase is 0.52 hectares. Changing the measurement assumptions shifts the estimate by 0.82 hectares. That leaves too much uncertainty to conclude that the water area grew.",
-    type: "Satellite challenge · Geospatial engineering",
+    type: "Satellite image analysis",
     summary:
       "GeoSense compares satellite images of the same area over time to track changes in water, vegetation and river barriers.",
     challenge:
       "A small increase in mapped water area can fall within the sensitivity of the measurement. A map alone can make that difference look conclusive.",
     decision:
-      "GeoSense pairs observations for a chosen area, exposes dates, bands and source IDs, and flags results that need review. Saved runs keep the evidence available offline. Limits on area, pixels and acquisition dates bound the work for a live query.",
+      "I show the image dates, spectral bands and source IDs alongside the map so readers can check the comparison offline. For live searches, I limit the area, pixel count and date range.",
     stack:
       "Python, FastAPI, TypeScript, React, Leaflet, SQLite, Docker Compose, Sentinel, Landsat",
     flow: ["Study area", "Matched observations", "Measurement", "Evidence map"],

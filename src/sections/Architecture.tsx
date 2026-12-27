@@ -137,11 +137,11 @@ export default function Architecture() {
   }
   return (
     <section id="about" className="chapter architecture">
-      <p className="label">Beneath the interface</p>
+      <p className="label">Inside Relay CX</p>
       <h2>
-        What you see is only
+        What happens after
         <br />
-        <em>part of the system.</em>
+        <em>you press send?</em>
       </h2>
       <div className="exhibit">
         <figure>
@@ -161,25 +161,24 @@ export default function Architecture() {
             )}
           </div>
           <figcaption>
-            Fig. 01 &nbsp; / &nbsp; Conceptual software architecture
-            {interactive && (
-              <div
-                className="layerPicker"
-                role="group"
-                aria-label="Inspect a layer"
-              >
-                {layers.map(([title], i) => (
-                  <button
-                    key={title}
-                    type="button"
-                    aria-label={title}
-                    {...layerControls(i)}
-                  >
-                    0{i + 1}
-                  </button>
-                ))}
-              </div>
-            )}
+            Fig. 01 &nbsp; / &nbsp; Anatomy of a request
+            <div
+              className="layerPicker"
+              role="group"
+              aria-label="Inspect a layer"
+            >
+              {layers.map(([title], i) => (
+                <button
+                  disabled={!interactive}
+                  key={title}
+                  type="button"
+                  aria-label={title}
+                  {...layerControls(i)}
+                >
+                  0{i + 1}
+                </button>
+              ))}
+            </div>
             <span className="hint" aria-live="polite">
               {active !== null ? (
                 <span key={active}>

@@ -173,20 +173,48 @@ footer a,
   overflow: hidden;
 }
 .print {
-  width: min(62vw, 98svh);
-  min-width: 54vw;
-  aspect-ratio: 900/860;
+  width: min(42vw, 79svh);
   position: absolute;
-  bottom: 0;
-  right: 0;
-  z-index: -1;
+  right: 4vw;
+  top: 50%;
+  transform: translateY(-50%);
 }
-.print img,
-.print svg {
-  position: absolute;
+.orrery {
+  display: grid;
+  justify-items: center;
+  width: 100%;
+  gap: 0;
+  touch-action: pan-y pinch-zoom;
+  cursor: grab;
+  user-select: none;
+}
+.orrery:active {
+  cursor: grabbing;
+}
+.orrery > svg {
+  width: 100%;
+  max-height: 70svh;
+  pointer-events: none;
+  overflow: visible;
+}
+.orrery span {
+  display: flex;
+  align-items: center;
+  gap: 0.7em;
+  font: 12px var(--mono);
+  color: var(--muted);
+  min-height: 32px;
+}
+.silk {
+  position: fixed;
   inset: 0;
   width: 100%;
   height: 100%;
+  z-index: 6;
+  pointer-events: none;
+}
+.silk > g {
+  filter: drop-shadow(0 1px 1px #f2f0e980);
 }
 .role,
 .label,
@@ -381,6 +409,7 @@ figcaption {
 .record h3 {
   font-size: clamp(26px, 2.25vw, 52px);
 }
+.exhibit h3,
 .exhibit button {
   min-height: 42px;
 }
@@ -639,9 +668,6 @@ footer {
     min-height: max(65vw, calc(88svh - var(--nav)));
     padding-bottom: 10vw;
   }
-  .print {
-    width: 60vw;
-  }
 
   .exhibit ol,
   .columns > div + div,
@@ -714,8 +740,8 @@ footer {
   .intro {
     min-height: 0;
     display: block;
-    padding-top: clamp(45px, 8vh, 90px);
-    padding-bottom: 86vw;
+    padding-top: clamp(22px, 4svh, 50px);
+    padding-bottom: 24px;
   }
   .role {
     font-size: clamp(10px, 2.8vw, 16px);
@@ -739,21 +765,28 @@ footer {
     gap: 0.9em 1.6em;
   }
   .lead .links {
-    margin-top: 1.3em;
+    gap: clamp(10px, 4vw, 22px);
+    margin-top: 1.1em;
   }
   .print {
-    width: 96vw;
-    bottom: -7vw;
-    right: -13vw;
+    position: relative;
+    transform: none;
+    inset: auto;
+    margin: 1rem auto 0;
+    width: 100%;
+  }
+  .orrery span {
+    font-size: 11px;
+    justify-self: end;
   }
   .scroll {
-    bottom: 11vw;
+    bottom: 28px;
     gap: 0.6em;
     font-size: 11px;
   }
   .chapter,
   .case {
-    padding: 70px var(--margin);
+    padding: clamp(46px, 13vw, 70px) var(--margin);
   }
   h2,
   .thinking h2,
@@ -774,9 +807,7 @@ footer {
   .thinking,
   .closing,
   .caseBody,
-  .sectionTitle,
-  #work article,
-  #work article:nth-of-type(even) {
+  .sectionTitle {
     display: block;
   }
   .exhibit figure {
@@ -791,10 +822,7 @@ footer {
   small {
     font-size: 11px;
   }
-  .exhibit li,
-  .thinking li {
-    padding: 24px 0;
-  }
+
   .exhibit h3,
   .exhibit button {
     gap: 0.9em;
@@ -806,14 +834,88 @@ footer {
   .sectionTitle {
     margin-bottom: 36px;
   }
-  #work article {
-    padding: 36px 0;
+  #work article,
+  #work article:nth-of-type(even) {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding: 28px 0;
+  }
+  #work .projectCopy {
+    display: contents;
+  }
+  .projectCopy > small {
+    order: -2;
+  }
+  #work article:nth-of-type(even) .previewFrame {
+    order: 0;
   }
   #work .previewFrame {
-    margin-bottom: 24px;
+    margin-bottom: 14px;
   }
   .projectCopy h3 {
-    font-size: 12vw;
+    order: -1;
+    font-size: clamp(38px, 12vw, 62px);
+    margin: 0.25em 0 0.48em;
+  }
+  .projectCopy .links {
+    margin-top: 0.9em;
+  }
+  .caseHead .links a,
+  .projectCopy .links a,
+  .closing .links a,
+  .lead .links a {
+    min-height: 44px;
+  }
+  .case .flow li {
+    padding: 0.85em 0.5em 0.85em 0;
+    overflow-wrap: anywhere;
+  }
+  .caseBody section {
+    margin-bottom: 2em;
+  }
+  .caseBody aside {
+    border-block: 1px solid var(--line);
+    padding: 1.1em 0;
+  }
+  .caseBody aside p {
+    margin-top: 0.4em;
+  }
+
+  .endCase a:last-child {
+    min-height: 44px;
+    text-align: right;
+  }
+  dl div {
+    grid-template-columns: minmax(5.5rem, 28%) 1fr;
+    gap: 0.75rem;
+  }
+  .entry h4 {
+    font-size: 1.12em;
+  }
+  .role {
+    flex-wrap: wrap;
+  }
+  .exhibit h3,
+  .exhibit button {
+    min-height: 44px;
+  }
+  .case h1 {
+    overflow-wrap: anywhere;
+  }
+  .case h1,
+  .intro h1 {
+    text-wrap: balance;
+  }
+  .exhibit li,
+  .thinking li {
+    padding: 18px 0;
+  }
+  .exhibit h3,
+  .thinking h3,
+  .record h3 {
+    font-size: 24px;
   }
   .thinking ol,
   .columns > div + div,
@@ -829,7 +931,7 @@ footer {
   }
   footer {
     gap: 10px;
-    font-size: 10px;
+    font-size: 11px;
     padding: 14px var(--margin);
   }
   .case {
@@ -856,7 +958,7 @@ footer {
     gap: 8px;
   }
   .endCase {
-    gap: 0.5em;
+    gap: 1em;
     font-size: 14px;
   }
 }
@@ -881,4 +983,35 @@ footer {
 
 :where(#home, main, .chapter)[tabindex="-1"]:focus {
   outline: none;
+}
+
+@media (max-width: 760px) {
+  .orrery > svg {
+    width: min(84vw, clamp(190px, calc(100svh - 385px - 34vw), 410px));
+    max-height: none;
+  }
+}
+@media (max-width: 370px) {
+  .intro h1 {
+    margin-block: 5vw;
+  }
+  .summary {
+    font-size: 15px;
+  }
+  .lead .links {
+    gap: 12px;
+  }
+}
+@media (min-width: 761px) and (max-width: 1050px) and (orientation: portrait) {
+  .intro {
+    min-height: max(70vw, 65svh);
+  }
+}
+@media (scripting: none) {
+  .exhibit .layerPicker,
+  .exhibit .hint,
+  .orrery span,
+  .silk {
+    display: none;
+  }
 }

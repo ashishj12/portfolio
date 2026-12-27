@@ -1,3 +1,4 @@
+import StructuredData from "@/ui/StructuredData";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
@@ -19,21 +20,25 @@ async function lookup({ params }: Props) {
 }
 export async function generateMetadata(props: Props) {
   const p = await lookup(props);
-  const title = p.name + " — " + profile.name;
+  const title = p.name + " · " + p.type + " | " + profile.name;
   const url = "/work/" + p.slug;
+  const image =
+    p.art.kind === "image" ? (p.art.detail ?? p.art.preview).src : "/share.png";
   return {
     title,
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description: p.summary,
+      images: [image],
+    },
     description: p.summary,
     alternates: { canonical: url },
     openGraph: {
       title,
       description: p.summary,
       url,
-      images: [
-        p.art.kind === "image"
-          ? (p.art.detail ?? p.art.preview).src
-          : "/section.webp",
-      ],
+      images: [image],
     },
   };
 }
@@ -42,6 +47,7 @@ export default async function CasePage(props: Props) {
   const next = projects[(projects.indexOf(p) + 1) % projects.length];
   return (
     <>
+      <StructuredData project={p} />
       <Navigation project />
       <main className="case" id="main" tabIndex={-1}>
         <SectionLink href="/work" className="back">
