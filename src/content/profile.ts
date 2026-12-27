@@ -3,8 +3,7 @@ export const profile = {
   role: "Software Engineer",
   specialty: "Backend Developer",
   summary:
-    "I’m Ashish Kumar, a backend developer. I build APIs with Java and Spring Boot and work with PostgreSQL and MongoDB.",
-  education: "B.Tech in Computer Science and Engineering",
+    "I’m Ashish Kumar, a backend developer. I specialize in building scalable and efficient backend systems using Java, Spring Boot, and Node.js. I have experience in designing RESTful APIs, working with databases like PostgreSQL and MongoDB, and integrating AI services.",
   learning:
     "Currently studying distributed systems and cloud-native development.",
   contact:

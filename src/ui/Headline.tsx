@@ -4,25 +4,34 @@ import { useEffect, useRef, type PointerEvent } from "react";
 export default function Headline() {
   const title = useRef<HTMLHeadingElement>(null);
   const release = useRef<number | undefined>(undefined);
+
   useEffect(() => () => window.clearTimeout(release.current), []);
+
   function reset() {
     window.clearTimeout(release.current);
     if (title.current) delete title.current.dataset.touch;
+
     for (const word of title.current?.querySelectorAll<HTMLElement>(".word") ??
       []) {
       word.style.removeProperty("--lift");
       word.style.removeProperty("--tilt");
     }
   }
+
   function respond(event: PointerEvent<HTMLHeadingElement>) {
+
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     if (!event.isPrimary) return;
+
     if (event.pointerType !== "mouse") {
+
       window.clearTimeout(release.current);
       event.currentTarget.dataset.touch = "";
     }
+
     const box = event.currentTarget.getBoundingClientRect();
     const x = (event.clientX - box.left) / box.width;
+    
     const y = (event.clientY - box.top) / box.height;
     event.currentTarget
       .querySelectorAll<HTMLElement>(".word")

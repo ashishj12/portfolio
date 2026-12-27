@@ -1,5 +1,6 @@
 import { baseURL, launch, monitor } from "./support.mjs";
 import assert from "node:assert/strict";
+
 async function decodeImages(page) {
   await page.evaluate(async () => {
     // Let the browser reselect srcset candidates after a viewport change.
@@ -24,19 +25,24 @@ try {
         return type === "webgl2" ? null : get.call(this, type, ...args);
       };
     });
+
   const home = await page.goto(baseURL);
   assert.match(
     home.headers()["content-security-policy"],
     /frame-ancestors 'none'/,
   );
+
   assert.equal(home.headers()["x-content-type-options"], "nosniff");
   assert.equal(home.headers()["x-powered-by"], undefined);
+
   assert.equal(
     home.headers()["referrer-policy"],
     "strict-origin-when-cross-origin",
   );
+
   const card = await page.request.get(baseURL + "/share.png");
   assert.equal(card.headers()["content-type"], "image/png");
+
   const structuredData = async () =>
     JSON.parse(
       await page
@@ -44,18 +50,23 @@ try {
         .first()
         .textContent(),
     )["@graph"];
+
   const [author, profile] = await structuredData();
   assert.equal(author.name, "Ashish Kumar");
   assert.equal(profile.mainEntity["@id"], author["@id"]);
   assert.equal(profile.hasPart.length, 4);
+
   const resume = await page.request.get(baseURL + "/Ashish-Resume.pdf");
   assert(resume.ok());
+
   assert.match(resume.headers()["content-type"], /^application\/pdf/);
   const invalidImage = await page.request.get(
     baseURL + "/_next/image?url=%2FAshish-Resume.pdf&w=640&q=75",
   );
+
   assert.equal(invalidImage.status(), 400);
   await page.evaluate(() => document.fonts.ready);
+
   for (const [width, height] of [
     [320, 690],
     [360, 800],
@@ -92,6 +103,7 @@ try {
     await page.locator("a.email").getAttribute("href"),
     "mailto:jangidashish38@gmail.com",
   );
+
   assert.equal(
     await page.locator("a.resume").getAttribute("href"),
     "/Ashish-Resume.pdf",
@@ -100,15 +112,19 @@ try {
   await page.locator(".staticModel").waitFor();
   assert.equal(await page.locator(".exhibit li").count(), 5);
   assert.equal(await page.locator("canvas").count(), 0);
+
   await page.locator('.masthead>nav a[href="/contact"]').click();
   await page.waitForURL("**/contact");
+
   for (const section of ["work", "about", "experience", "contact"]) {
     const route = await page.request.get(baseURL + "/" + section);
     assert.equal(route.status(), 200);
     assert.equal(route.url(), baseURL + "/" + section);
   }
+
   const response = await page.request.get(baseURL + "/sitemap.xml");
   assert(response.ok());
+  
   const sitemap = await response.text();
   for (const path of ["icon.svg", "robots.txt"])
     assert((await page.request.get(baseURL + "/" + path)).ok());

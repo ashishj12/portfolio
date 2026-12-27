@@ -3,12 +3,16 @@ import SectionLink, { useSectionRoute } from "./SectionLink";
 import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, Menu, X } from "lucide-react";
 import { profile } from "@/content/profile";
+
 const chapters = ["About", "Work", "Experience", "Contact"];
 const pages = ["Work", "About", "Experience", "Contact"];
+
 export default function Navigation({ project = false }: { project?: boolean }) {
   useSectionRoute(project);
+
   const menu = useRef<HTMLDetailsElement>(null);
   const [active, setActive] = useState(project ? "Work" : "");
+
   useEffect(() => {
     const close = (e: PointerEvent) => {
       if (
@@ -18,10 +22,12 @@ export default function Navigation({ project = false }: { project?: boolean }) {
       )
         menu.current.open = false;
     };
+
     const sections = chapters.map((title) => ({
       title,
       element: document.getElementById(title.toLowerCase()),
     }));
+
     function track() {
       const section = sections.findLast(
         (s) =>
@@ -34,18 +40,21 @@ export default function Navigation({ project = false }: { project?: boolean }) {
           : (section?.title ?? ""),
       );
     }
+
     document.addEventListener("pointerdown", close);
     if (!project) {
       track();
       window.addEventListener("resize", track);
       window.addEventListener("scroll", track, { passive: true });
     }
+
     return () => {
       document.removeEventListener("pointerdown", close);
       window.removeEventListener("resize", track);
       window.removeEventListener("scroll", track);
     };
   }, [project]);
+
   const links = pages.map((title) => (
     <SectionLink
       key={title}
@@ -59,6 +68,7 @@ export default function Navigation({ project = false }: { project?: boolean }) {
       <span>{title}</span>
     </SectionLink>
   ));
+  
   return (
     <>
       <a

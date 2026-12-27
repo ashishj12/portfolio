@@ -3,12 +3,15 @@ import { once } from "node:events";
 import { setTimeout as delay } from "node:timers/promises";
 import { createRequire } from "node:module";
 import { createServer } from "node:net";
+
 const require = createRequire(import.meta.url);
 const socket = createServer().listen(0, "127.0.0.1");
 await once(socket, "listening");
+
 const { port } = socket.address();
 await new Promise((resolve) => socket.close(resolve));
 process.env.TEST_URL = "http://127.0.0.1:" + port;
+
 const server = spawn(
   process.execPath,
   [
@@ -21,6 +24,7 @@ const server = spawn(
   ],
   { stdio: "inherit" },
 );
+
 try {
   for (let attempt = 0; ; attempt++) {
     if (server.exitCode !== null || attempt === 100)
