@@ -42,9 +42,15 @@ try {
   await extension.evaluate((ext) => ext.restoreContext());
   await extension.dispose();
   await page.locator(".exhibit button").first().waitFor();
+  await page.locator(".staticModel").waitFor({ state: "detached" });
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.locator(".staticModel").waitFor();
   assert.equal(await page.locator("canvas").count(), 0);
+  await page.waitForFunction(
+    () => document.getAnimations().length === 0,
+    null,
+    { timeout: 1000 },
+  );
   assert.equal(await page.evaluate(() => document.getAnimations().length), 0);
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await model.waitFor();
@@ -76,6 +82,21 @@ try {
     null,
     { timeout: 3000 },
   );
+  const preview = page.locator("#mockmate .inspect");
+  await preview.focus();
+  await page.keyboard.press("Enter");
+  assert.equal(await preview.getAttribute("aria-expanded"), "true");
+  await page.locator("#mockmate .plates button").first().click();
+  assert.equal(await preview.getAttribute("aria-expanded"), "false");
+  await page.locator("#mockmate .notes summary").click();
+  await page.locator("#mockmate .notes[open] p").waitFor({ timeout: 2000 });
+  await page.locator(".masthead > nav a[href='#work']").click();
+  await page.waitForURL("**/#work");
+  await title.click();
+  await page.locator(".case h1").waitFor();
+  await page.goBack();
+  await page.waitForURL("**/#work");
+  await page.locator("#work").waitFor({ timeout: 5000 });
   verify();
   console.log(
     "3D selection, keyboard input, context loss and restore, reduced motion, resize and mobile navigation passed",

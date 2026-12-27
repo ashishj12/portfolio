@@ -118,6 +118,47 @@ function Assembly({
   ready,
 }: Props) {
   const assembly = useRef<Group>(null);
+  const view = useRef({
+    progress: 0,
+    turn: 0,
+    tilt: 0,
+    drag: 0,
+    visible: true,
+  });
+  useFrame(({ camera, invalidate }, delta) => {
+    const root = assembly.current;
+    const target = view.current;
+    if (!root || !target.visible) return;
+    const t = target.progress;
+    const spread = active === null ? t : 1;
+    const gap = 0.81 + spread * 0.96;
+    const ease = 1 - Math.exp(-13 * Math.min(delta, 0.05));
+    let moving = false;
+    function approach(value: number, goal: number) {
+      if (Math.abs(value - goal) < 0.001) return goal;
+      moving = true;
+      return value + (goal - value) * ease;
+    }
+    root.rotation.y = approach(
+      root.rotation.y,
+      -0.48 + 0.67 * t + target.turn + target.drag,
+    );
+    camera.position.y = approach(camera.position.y, 9 - 2.8 * t + target.tilt);
+    camera.lookAt(0, 0, 0);
+    root.children.forEach((floor, i) => {
+      floor.position.y = approach(floor.position.y, (2 - i) * gap);
+      floor.position.z = approach(floor.position.z, active === i ? 0.56 : 0);
+      const connection = floor.getObjectByName("connection");
+      if (connection) {
+        const length =
+          Math.max(0, Math.min(1, (spread - 0.48 - i * 0.07) * 3.5)) * gap;
+        connection.scale.y = approach(connection.scale.y, length);
+        connection.position.y = -connection.scale.y / 2;
+        connection.visible = connection.scale.y > 0.01;
+      }
+    });
+    if (moving) invalidate();
+  });
   const gl = useThree((state) => state.gl);
   const invalidate = useThree((state) => state.invalidate);
   const viewport = useThree((state) => state.viewport);
@@ -140,24 +181,49 @@ function Assembly({
       const bounds = element.getBoundingClientRect();
       const t = Math.max(
         0,
-        Math.min(1, (innerHeight * 0.69 - bounds.top) / (bounds.height * 0.67)),
+        Math.min(1, (innerHeight * 0.92 - bounds.top) / (innerHeight * 0.74)),
       );
-      const amount = t * t * (3 - 2 * t);
-      root.rotation.y = -0.18 + 0.31 * amount;
-      root.children.forEach((floor, index) => {
-        floor.position.y = (2 - index) * (0.82 + amount * 0.85);
-      });
+      view.current.progress = t * t * (3 - 2 * t);
       invalidate();
     };
     function schedule() {
       if (!frame) frame = requestAnimationFrame(position);
     }
     const observer = new IntersectionObserver(([entry]) => {
+      view.current.visible = entry.isIntersecting;
       if (entry.isIntersecting) {
         schedule();
         window.addEventListener("scroll", schedule, { passive: true });
       } else window.removeEventListener("scroll", schedule);
     });
+    let start: number | undefined;
+    let rotation = 0;
+    function down(e: PointerEvent) {
+      if (!e.isPrimary) return;
+      start = e.clientX;
+      rotation = view.current.drag;
+      canvas.setPointerCapture(e.pointerId);
+    }
+    function move(e: PointerEvent) {
+      if (!e.isPrimary) return;
+      if (start !== undefined)
+        view.current.drag = rotation + (e.clientX - start) * 0.009;
+      else if (e.pointerType === "mouse") {
+        view.current.turn = (e.offsetX / canvas.clientWidth - 0.5) * 0.48;
+        view.current.tilt = (e.offsetY / canvas.clientHeight - 0.5) * 2;
+      }
+      invalidate();
+    }
+    function release() {
+      start = undefined;
+      view.current.turn = 0;
+      view.current.tilt = 0;
+      invalidate();
+    }
+    canvas.addEventListener("pointerdown", down);
+    canvas.addEventListener("pointermove", move);
+    canvas.addEventListener("pointerleave", release);
+    canvas.addEventListener("lostpointercapture", release);
     observer.observe(canvas);
     window.addEventListener("resize", schedule);
     canvas.addEventListener("webglcontextlost", lost);
@@ -167,6 +233,10 @@ function Assembly({
     return () => {
       cancelAnimationFrame(frame);
       observer.disconnect();
+      canvas.removeEventListener("pointerdown", down);
+      canvas.removeEventListener("pointermove", move);
+      canvas.removeEventListener("pointerleave", release);
+      canvas.removeEventListener("lostpointercapture", release);
       window.removeEventListener("resize", schedule);
       window.removeEventListener("scroll", schedule);
       canvas.removeEventListener("webglcontextlost", lost);
@@ -188,9 +258,19 @@ function Assembly({
           onPointerOut={() => onPreview(null)}
           onClick={(event) => {
             event.stopPropagation();
-            select(active === i ? null : i);
+            if (event.delta < 6) select(active === i ? null : i);
           }}
         >
+          {i < 4 && (
+            <mesh
+              name="connection"
+              position={[-2.04, 0, 1.48]}
+              scale={[1, 0, 1]}
+            >
+              <cylinderGeometry args={[0.024, 0.024, 1, 6]} />
+              <meshBasicMaterial color="#ec9184" />
+            </mesh>
+          )}
           <Floor
             blocks={floor}
             emphasis={active === i ? 1 : preview === i ? 0.4 : 0}
@@ -214,7 +294,7 @@ export default function Sculpture(props: Props) {
     <Canvas
       orthographic
       camera={{ position: [7, 7, 11], zoom: 62 }}
-      dpr={[1, 1.5]}
+      dpr={[1, matchMedia("(pointer: coarse)").matches ? 1.1 : 1.5]}
       frameloop="demand"
       gl={{ antialias: true, alpha: true }}
       aria-label="Interactive five-layer software model"

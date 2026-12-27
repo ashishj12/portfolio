@@ -32,7 +32,9 @@ Set `BROWSER` to `msedge` or `chromium` for the full suite. Firefox and WebKit r
 - Next.js App Router statically renders the homepage and `/work/[slug]` pages using React and TypeScript. Routes, metadata and responsive CSS live in `src/app`.
 - Edit profile details and project content in `src/content`. The résumé and images live in `public`. Fontsource supplies local fonts through `next/font`.
 - `src/sections` composes the homepage. `src/ui` contains navigation and shared project artwork.
-- `src/scenes/Sculpture.tsx` uses React Three Fiber and Three.js. The model loads when visible on supported desktops and renders on demand. An SVG and text explain the same layers on smaller screens, with reduced motion or without WebGL.
+- `src/scenes/Sculpture.tsx` uses React Three Fiber and Three.js. The model loads in view on supported desktops and touch devices. Drag to rotate it or select a layer by number. Reduced motion and browsers without WebGL use an SVG with the same layer controls.
+
+Project illustrations support dragging, swiping and keyboard controls to reveal the system flow. The contribution notes expand independently. Scroll-linked effects use native CSS timelines where supported.
 
 ## Deploy to Vercel
 

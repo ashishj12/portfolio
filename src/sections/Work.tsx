@@ -1,3 +1,4 @@
+import ProjectPreview from "@/ui/ProjectPreview";
 import Link from "next/link";
 import ProjectArt from "@/ui/ProjectArt";
 import { ArrowUpRight } from "lucide-react";
@@ -20,9 +21,9 @@ export default function Work() {
       </div>
       {projects.map((p, i) => (
         <article key={p.slug} id={p.slug}>
-          <div className={"visual " + p.slug}>
+          <ProjectPreview name={p.name} slug={p.slug} flow={p.flow}>
             <ProjectArt art={p.art} />
-          </div>
+          </ProjectPreview>
           <div className="projectCopy">
             <small>
               0{i + 1} / {p.type}
@@ -34,6 +35,10 @@ export default function Work() {
               </Link>
             </h3>
             <p>{p.summary}</p>
+            <details className="notes">
+              <summary>My contribution</summary>
+              <p>{p.contribution}</p>
+            </details>
             <div className="links">
               <Link
                 href={"/work/" + p.slug}

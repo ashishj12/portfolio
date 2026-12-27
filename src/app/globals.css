@@ -78,7 +78,7 @@ summary {
   color: inherit;
 }
 .masthead [aria-current],
-h1 span:not(.titleLine),
+h1 span:not(.titleLine, .word),
 h2 span:not(.titleLine) {
   color: var(--red);
 }
@@ -307,7 +307,7 @@ footer {
   --accent: #ec9184;
 }
 .focused button,
-.contact h2 span {
+.contact h2 em span {
   color: #ec9184;
 }
 :is(.architecture, .contact) .label:before {
@@ -336,8 +336,8 @@ footer {
   position: relative;
 }
 .model canvas {
-  cursor: pointer;
-  touch-action: pan-y;
+  cursor: grab;
+  touch-action: pan-y pinch-zoom;
 }
 .staticModel {
   height: 100%;
@@ -420,7 +420,7 @@ footer {
 #work article:nth-of-type(even) {
   grid-template-columns: 1fr 1.2fr;
 }
-#work article:nth-of-type(even) .visual {
+#work article:nth-of-type(even) .previewFrame {
   order: 1;
 }
 #work article:last-child {
@@ -560,6 +560,7 @@ footer {
   border-top: 1px solid var(--line);
 }
 .case {
+  overflow-x: clip;
   padding-top: 4vw;
 }
 .case h1 {
@@ -808,7 +809,7 @@ footer {
   #work article {
     padding: 36px 0;
   }
-  #work .visual {
+  #work .previewFrame {
     margin-bottom: 24px;
   }
   .projectCopy h3 {

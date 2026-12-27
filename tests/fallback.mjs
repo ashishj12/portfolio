@@ -2,6 +2,10 @@ import { baseURL, launch, monitor } from "./support.mjs";
 import assert from "node:assert/strict";
 async function decodeImages(page) {
   await page.evaluate(async () => {
+    // Let the browser reselect srcset candidates after a viewport change.
+    await new Promise((resolve) =>
+      requestAnimationFrame(() => requestAnimationFrame(resolve)),
+    );
     for (const image of document.images) {
       image.loading = "eager";
       await image.decode();
@@ -41,8 +45,10 @@ try {
   await page.evaluate(() => document.fonts.ready);
   for (const [width, height] of [
     [320, 690],
+    [360, 800],
     [375, 812],
     [390, 844],
+    [430, 932],
     [768, 1024],
     [1024, 768],
     [1280, 720],
@@ -50,6 +56,7 @@ try {
     [1920, 1080],
   ]) {
     await page.setViewportSize({ width, height });
+    await decodeImages(page);
     assert(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,
@@ -119,6 +126,7 @@ try {
     );
     await page.locator(".endCase .back").click();
     await page.waitForURL("**/#work");
+    await decodeImages(page);
   }
   await page.locator("#work").evaluate((el) => el.scrollIntoView());
   await decodeImages(page);

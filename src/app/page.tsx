@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ArrowUp, ArrowUpRight } from "lucide-react";
 import Hero from "@/sections/Hero";
 import Architecture from "@/sections/Architecture";
@@ -102,9 +103,9 @@ export default function Home() {
         <span>
           {profile.name} / {profile.role}
         </span>
-        <a href="#home">
+        <Link href="#home">
           Back to top <ArrowUp />
-        </a>
+        </Link>
       </footer>
     </div>
   );

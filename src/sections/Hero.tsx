@@ -1,3 +1,5 @@
+import Link from "next/link";
+import Headline from "@/ui/Headline";
 import Image from "next/image";
 import { ArrowDown, ArrowUpRight } from "lucide-react";
 import { profile } from "@/content/profile";
@@ -33,18 +35,12 @@ export default function Hero() {
         <p className="role">
           {profile.role} <span>/</span> {profile.specialty}
         </p>
-        <h1>
-          <span className="titleLine">Built beneath</span>
-          <br />
-          <em className="titleLine">
-            the surface<span>.</span>
-          </em>
-        </h1>
+        <Headline />
         <p className="summary">{profile.summary}</p>
         <div className="links">
-          <a href="#work">
+          <Link href="#work">
             Selected work <ArrowDown />
-          </a>
+          </Link>
           <a href={profile.resume} target="_blank" rel="noopener noreferrer">
             Resume <ArrowUpRight />
           </a>
@@ -53,10 +49,10 @@ export default function Hero() {
           </a>
         </div>
       </div>
-      <a href="#about" className="scroll">
+      <Link href="#about" className="scroll">
         <ArrowDown />
         Scroll to explore
-      </a>
+      </Link>
     </section>
   );
 }

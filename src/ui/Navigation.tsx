@@ -1,7 +1,9 @@
 "use client";
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, Menu, X } from "lucide-react";
 import { profile } from "@/content/profile";
+const chapters = ["About", "Work", "Experience", "Contact"];
 const pages = ["Work", "About", "Experience", "Contact"];
 export default function Navigation({ project = false }: { project?: boolean }) {
   const menu = useRef<HTMLDetailsElement>(null);
@@ -15,12 +17,10 @@ export default function Navigation({ project = false }: { project?: boolean }) {
       )
         menu.current.open = false;
     };
-    const sections = ["About", "Work", "Experience", "Contact"].map(
-      (title) => ({
-        title,
-        element: document.getElementById(title.toLowerCase()),
-      }),
-    );
+    const sections = chapters.map((title) => ({
+      title,
+      element: document.getElementById(title.toLowerCase()),
+    }));
     function track() {
       const section = sections.findLast(
         (s) =>
@@ -46,24 +46,25 @@ export default function Navigation({ project = false }: { project?: boolean }) {
     };
   }, [project]);
   const links = pages.map((title) => (
-    <a
+    <Link
       key={title}
+      data-chapter={"0" + (chapters.indexOf(title) + 1)}
       href={(project ? "/" : "") + "#" + title.toLowerCase()}
       aria-current={active === title ? "location" : undefined}
       onClick={() => {
         if (menu.current) menu.current.open = false;
       }}
     >
-      {title}
-    </a>
+      <span>{title}</span>
+    </Link>
   ));
   return (
     <>
-      <a className="skip" href="#main">
+      <Link className="skip" href="#main">
         Skip navigation
-      </a>
+      </Link>
       <header className="masthead">
-        <a href={project ? "/" : "#home"} className="identity">
+        <Link href={project ? "/" : "#home"} className="identity">
           <svg viewBox="0 0 36 32" width="34" aria-hidden="true">
             <path
               d="M0 10 21 0v7L0 17zm0 10L21 10v7L0 27zm8 6 13-6v6L8 32zM24 1l11 6v20l-11-6z"
@@ -71,7 +72,10 @@ export default function Navigation({ project = false }: { project?: boolean }) {
             />
           </svg>
           {profile.name}
-        </a>
+        </Link>
+        <span className="folio" aria-hidden="true">
+          <span key={active}>0{chapters.indexOf(active) + 1}</span> / 04
+        </span>
         <nav aria-label="Primary">{links}</nav>
         <a
           className="resume"

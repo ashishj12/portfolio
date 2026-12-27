@@ -19,7 +19,7 @@ class SceneBoundary extends Component<
     return this.state.failed ? null : this.props.children;
   }
 }
-function Diagram() {
+function Diagram({ active }: { active: number | null }) {
   return (
     <svg
       className="staticModel"
@@ -36,7 +36,9 @@ function Diagram() {
           />
           <path
             d="M39 96 222 16 454 84 279 169Z"
-            fill={i % 2 === 0 ? "#eceae2" : "#81817d"}
+            fill={
+              active === i ? "#ec9184" : i % 2 === 0 ? "#eceae2" : "#81817d"
+            }
             stroke="#191919"
           />
           <path
@@ -68,7 +70,7 @@ function Diagram() {
   );
 }
 export default function Architecture() {
-  const section = useRef<HTMLElement>(null);
+  const [interactive, setInteractive] = useState(false);
   const model = useRef<HTMLDivElement>(null);
   const [enabled, setEnabled] = useState(false);
   const [ready, setReady] = useState(false);
@@ -78,7 +80,7 @@ export default function Architecture() {
     const element = model.current;
     if (!element) return;
     const media = matchMedia(
-      "(min-width: 901px) and (prefers-reduced-motion: no-preference)",
+      "(min-width: 901px) and (prefers-reduced-motion: no-preference), (pointer: coarse) and (prefers-reduced-motion: no-preference)",
     );
     let visible = false;
     let available: boolean | undefined;
@@ -98,6 +100,7 @@ export default function Architecture() {
       setEnabled(available);
     }
     const observer = new IntersectionObserver(([entry]) => {
+      setInteractive(true);
       visible = entry.isIntersecting;
       update();
     });
@@ -108,8 +111,34 @@ export default function Architecture() {
       media.removeEventListener("change", update);
     };
   }, []);
+  function layerControls(i: number) {
+    return {
+      "aria-pressed": active === i,
+      "aria-describedby": "layer-" + i,
+      onFocus: (event: React.FocusEvent<HTMLButtonElement>) => {
+        if (event.currentTarget.matches(":focus-visible")) setPreview(i);
+      },
+      onBlur: () => setPreview(null),
+      onPointerEnter: (event: React.PointerEvent<HTMLButtonElement>) => {
+        if (event.pointerType === "mouse") setPreview(i);
+      },
+      onPointerLeave: () => setPreview(null),
+      onPointerUp: (event: React.PointerEvent<HTMLButtonElement>) => {
+        if (event.pointerType === "touch" && event.isPrimary)
+          select(active === i ? null : i);
+      },
+      onClick: (event: React.MouseEvent<HTMLButtonElement>) => {
+        if (
+          "pointerType" in event.nativeEvent &&
+          event.nativeEvent.pointerType === "touch"
+        )
+          return;
+        select(active === i ? null : i);
+      },
+    };
+  }
   return (
-    <section id="about" className="chapter architecture" ref={section}>
+    <section id="about" className="chapter architecture">
       <p className="label">Beneath the interface</p>
       <h2>
         What you see is only
@@ -119,11 +148,11 @@ export default function Architecture() {
       <div className="exhibit">
         <figure>
           <div className="model" ref={model}>
-            {!ready && <Diagram />}
+            {!ready && <Diagram active={active} />}
             {enabled && (
               <SceneBoundary onError={() => setReady(false)}>
                 <Sculpture
-                  section={section}
+                  section={model}
                   active={active}
                   preview={preview}
                   onPreview={setPreview}
@@ -135,9 +164,35 @@ export default function Architecture() {
           </div>
           <figcaption>
             Fig. 01 &nbsp; / &nbsp; Conceptual software architecture
-            {ready && (
-              <span className="hint">Select a layer to highlight it.</span>
+            {interactive && (
+              <div
+                className="layerPicker"
+                role="group"
+                aria-label="Inspect a layer"
+              >
+                {layers.map(([title], i) => (
+                  <button
+                    key={title}
+                    type="button"
+                    aria-label={title}
+                    {...layerControls(i)}
+                  >
+                    0{i + 1}
+                  </button>
+                ))}
+              </div>
             )}
+            <span className="hint" aria-live="polite">
+              {active !== null ? (
+                <span key={active}>
+                  <strong>{layers[active][0]}</strong> · {layers[active][1]}
+                </span>
+              ) : ready ? (
+                "Drag to turn · Select a layer to inspect"
+              ) : interactive ? (
+                "Choose a layer to inspect"
+              ) : null}
+            </span>
           </figcaption>
         </figure>
         <ol>
@@ -152,7 +207,7 @@ export default function Architecture() {
               <li
                 key={title}
                 className={
-                  ready && active === i
+                  active === i
                     ? "focused"
                     : ready && preview === i
                       ? "preview"
@@ -160,23 +215,8 @@ export default function Architecture() {
                 }
               >
                 <h3>
-                  {ready ? (
-                    <button
-                      aria-pressed={active === i}
-                      aria-describedby={"layer-" + i}
-                      onFocus={(event) => {
-                        if (event.currentTarget.matches(":focus-visible"))
-                          setPreview(i);
-                      }}
-                      onBlur={() => setPreview(null)}
-                      onPointerEnter={(event) => {
-                        if (event.pointerType === "mouse") setPreview(i);
-                      }}
-                      onPointerLeave={() => setPreview(null)}
-                      onClick={() => select(active === i ? null : i)}
-                    >
-                      {label}
-                    </button>
+                  {interactive ? (
+                    <button {...layerControls(i)}>{label}</button>
                   ) : (
                     label
                   )}

@@ -53,16 +53,10 @@
   .titleLine {
     display: inline-block;
   }
-  .intro .titleLine,
-  .contact.entering .titleLine,
-  .case h1,
-  .architecture h2.entering {
+  .case h1 {
     animation: title-in var(--title) var(--settle) backwards;
   }
-  .intro em.titleLine,
-  .contact.entering em.titleLine {
-    animation-delay: 95ms;
-  }
+
   .role::before,
   .entering.label::before,
   .masthead::after {
@@ -81,7 +75,6 @@
   .summary,
   .print svg,
   .caseHead .links,
-  .closing.entering,
   footer.entering {
     animation: ink-in 460ms ease-out 100ms backwards;
   }
@@ -90,11 +83,10 @@
   .print svg {
     animation-delay: 200ms;
   }
-  .case .visual,
-  #work .visual.entering {
+  .case .visual {
     animation: uncover var(--image) var(--settle) backwards;
   }
-  #work .visual.entering + .projectCopy small,
+  #work .previewFrame.entering + .projectCopy small,
   .caseBody section.entering h2,
   .flow.entering small,
   .entry.entering small,
@@ -255,10 +247,10 @@
   .exhibit .preview button {
     color: var(--accent);
   }
-  #work .visual > * {
+  #work .visual > :is(svg, img) {
     transition: scale 540ms var(--settle);
   }
-  #work article:focus-within .visual > * {
+  #work article:focus-within .visual > :is(svg, img) {
     scale: 1.015;
   }
 
@@ -270,7 +262,10 @@
       transform: scaleX(1);
       transform-origin: left;
     }
-    #work article:has(.visual:hover, h3 a:hover, .links a:hover) .visual > * {
+    #work
+      article:has(.visual:hover, h3 a:hover, .links a:hover)
+      .visual
+      > :is(svg, img) {
       scale: 1.025;
     }
     dt {
@@ -300,21 +295,6 @@
       animation: reading linear both;
       animation-timeline: scroll(root);
     }
-    @media (min-width: 1051px) and (pointer: fine) {
-      @keyframes print-depth {
-        to {
-          translate: 0 4%;
-        }
-      }
-      .intro {
-        view-timeline-name: --opening;
-      }
-      .print {
-        animation: print-depth linear both;
-        animation-timeline: --opening;
-        animation-range: exit 0% exit 100%;
-      }
-    }
   }
   @media (max-width: 760px), (pointer: coarse) {
     :root {
@@ -327,5 +307,495 @@
     .print svg {
       animation-delay: 90ms;
     }
+  }
+}
+/* The overview and the system flow share one printed area. */
+.previewFrame {
+  min-width: 0;
+}
+.previewFrame .visual {
+  position: relative;
+  isolation: isolate;
+  --reveal: 0%;
+}
+.previewFrame .visual[data-inside="true"] {
+  --reveal: 100%;
+}
+.blueprint,
+.inspect {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.blueprint {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1px;
+  background: #55564f;
+  color: var(--paper);
+  clip-path: inset(0 0 0 calc(100% - var(--reveal)));
+  pointer-events: none;
+}
+.blueprint li {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 3% 10%;
+  background: #191a18;
+  font-size: clamp(12px, 1.3vw, 26px);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.blueprint small {
+  color: #ec9184;
+  margin-bottom: 0.4em;
+}
+.inspect {
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+}
+.inspect:focus-visible {
+  outline: 3px solid #ec9184;
+  outline-offset: -4px;
+}
+.inspect span {
+  display: none;
+}
+.plates {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+}
+.plates small {
+  margin-right: auto;
+}
+.plates button,
+.layerPicker button {
+  width: 44px;
+  height: 44px;
+  justify-content: center;
+  border: 1px solid var(--line);
+}
+.plates button:disabled {
+  color: var(--muted);
+  opacity: 0.42;
+  cursor: default;
+}
+.plates svg {
+  width: 18px;
+}
+.notes {
+  margin-top: 1em;
+  border-block: 1px solid var(--line);
+}
+.notes summary {
+  display: flex;
+  justify-content: space-between;
+  font-weight: 650;
+  font-size: 0.94em;
+  min-height: 46px;
+}
+.notes summary::after {
+  content: "+";
+  font: 1.35rem var(--mono);
+  color: var(--red);
+}
+.notes[open] summary::after {
+  rotate: 45deg;
+}
+.notes p {
+  padding-bottom: 1em;
+}
+.notes summary::-webkit-details-marker {
+  display: none;
+}
+.folio {
+  font: 12px var(--mono);
+  white-space: nowrap;
+  overflow: hidden;
+}
+.folio span {
+  display: inline-block;
+  color: var(--red);
+}
+.layerPicker {
+  display: flex;
+  justify-content: center;
+  gap: 5px;
+  margin-top: 0.9em;
+}
+.layerPicker button[aria-pressed="true"] {
+  color: var(--ink);
+  background: #ec9184;
+}
+
+.model canvas:active {
+  cursor: grabbing;
+}
+.hint {
+  max-width: 48ch;
+  margin: 0.85em auto 0;
+  min-height: 4.5em;
+}
+.hint strong {
+  color: #ec9184;
+}
+.hint span {
+  display: block;
+}
+.exhibit .focused {
+  border-color: #ec9184;
+}
+.exhibit .focused button {
+  color: #ec9184;
+}
+@media (max-width: 1050px) {
+  .folio {
+    display: none;
+  }
+}
+@media (min-width: 761px) {
+  .model {
+    height: min(44vw, 58vh);
+  }
+  .exhibit figure {
+    top: calc(var(--nav) + 1vh);
+  }
+}
+@media (max-width: 760px) {
+  .folio {
+    display: block;
+    position: absolute;
+    right: var(--margin);
+    top: calc(100% - 16px);
+    background: var(--paper);
+    padding: 2px 6px;
+    pointer-events: none;
+    font-size: 10px;
+  }
+
+  .mobileMenu nav a {
+    border-bottom: 1px solid var(--line);
+    gap: 1em;
+  }
+  .mobileMenu nav a::before {
+    content: attr(data-chapter);
+    color: var(--red);
+    font: 12px var(--mono);
+  }
+  .exhibit figure {
+    margin-bottom: 1.2em;
+  }
+  .exhibit figcaption {
+    font-size: 12px;
+  }
+  .exhibit .hint {
+    min-height: 6em;
+  }
+  .previewFrame .plates {
+    margin-top: 4px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes typeset {
+    from {
+      transform: translateY(65%) rotate(3deg);
+      clip-path: inset(0 -15% 100%);
+    }
+    to {
+      transform: none;
+      clip-path: inset(-20% -15% -30%);
+    }
+  }
+  @keyframes set-serif {
+    from {
+      transform: translateX(0.65em) skewX(-10deg);
+      clip-path: inset(-20% 100% -30% -15%);
+    }
+    to {
+      transform: none;
+      clip-path: inset(-20% -15% -30% -15%);
+    }
+  }
+  .word {
+    display: inline-block;
+    transform-origin: bottom;
+    animation: typeset var(--title) var(--settle) backwards;
+    translate: 0 var(--lift, 0);
+    rotate: var(--tilt, 0deg);
+    transition:
+      translate 330ms var(--settle),
+      rotate 330ms var(--settle);
+  }
+  .word + .word {
+    animation-delay: 90ms;
+  }
+  .intro em .word {
+    animation-name: set-serif;
+    animation-delay: 145ms;
+  }
+  .intro em .word + .word {
+    animation-delay: 225ms;
+  }
+  .intro h1:active .word {
+    transition-duration: 100ms;
+  }
+  .intro h1:active .word:nth-child(even) {
+    scale: 1.03;
+  }
+  @keyframes index-in {
+    from {
+      transform: translateY(110%);
+    }
+  }
+  .folio span {
+    animation: index-in 350ms var(--settle);
+  }
+  nav a span {
+    transition: translate var(--hover) var(--settle);
+  }
+  nav a:is(:focus-visible, [aria-current]) span {
+    translate: 0 -3px;
+  }
+  .mobileMenu[open] a span {
+    animation: typeset 380ms var(--settle) backwards;
+  }
+  .mobileMenu[open] a:nth-child(2) span {
+    animation-delay: 45ms;
+  }
+  .mobileMenu[open] a:nth-child(3) span {
+    animation-delay: 90ms;
+  }
+  .mobileMenu[open] a:nth-child(4) span {
+    animation-delay: 135ms;
+  }
+  .blueprint {
+    transition: clip-path 540ms var(--settle);
+  }
+  .visual:has(.inspect:active) .blueprint {
+    transition-duration: 65ms;
+  }
+  .inspect:active {
+    scale: 1;
+  }
+  .visual > :is(img, svg) {
+    transform-origin: var(--crop-x, 50%) 50%;
+    transition: scale 570ms var(--settle);
+  }
+  #work article:has(.visual[data-inside="true"]) h3 a {
+    color: var(--red);
+  }
+  .notes summary::after {
+    transition: rotate var(--hover);
+  }
+  .notes[open] p,
+  .hint span {
+    animation: note-in 400ms var(--settle);
+  }
+  .layerPicker button,
+  .plates button {
+    transition:
+      color 0.2s,
+      background 0.2s,
+      scale 0.13s;
+  }
+  .plates button:enabled:active,
+  .layerPicker button:active {
+    scale: 0.89;
+  }
+  .layerPicker button:focus-visible {
+    outline-color: var(--paper);
+  }
+  @supports (interpolate-size: allow-keywords) and
+    selector(details::details-content) {
+    .notes::details-content {
+      interpolate-size: allow-keywords;
+      overflow: clip;
+      height: 0;
+      transition:
+        height 360ms var(--settle),
+        content-visibility 360ms allow-discrete;
+    }
+    .notes[open]::details-content {
+      height: auto;
+    }
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .inspect {
+      cursor: none;
+    }
+    .inspect span {
+      display: block;
+      position: absolute;
+      left: var(--x, 50%);
+      top: var(--y, 50%);
+      translate: -50% -50%;
+      scale: 0;
+      pointer-events: none;
+      color: var(--paper);
+      background: var(--red);
+      padding: 0.65em 1em;
+      font: 12px var(--mono);
+      transition:
+        scale 0.22s var(--settle),
+        left 0.1s linear,
+        top 0.1s linear;
+    }
+    .inspect:hover span {
+      scale: 1;
+    }
+    .inspect:active span {
+      scale: 0.88;
+    }
+    nav a:hover span {
+      translate: 0 -3px;
+    }
+    #work article:has(.inspect:hover, .notes[open]) .visual > :is(img, svg) {
+      scale: 1.085;
+    }
+    .projectCopy h3 a {
+      transition:
+        translate 0.4s var(--settle),
+        color 0.22s;
+    }
+    #work article:has(.inspect:hover, .notes[open]) h3 a {
+      translate: 0.12em 0;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    @keyframes fold {
+      from {
+        clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+      }
+      to {
+        clip-path: polygon(0 72%, 100% 14%, 100% 100%, 0 100%);
+        translate: 0 12%;
+      }
+    }
+    @keyframes retract {
+      to {
+        translate: 0 -10vh;
+        scale: 0.9;
+      }
+    }
+    @keyframes trace {
+      from {
+        stroke-dashoffset: 760;
+      }
+      to {
+        stroke-dashoffset: 0;
+      }
+    }
+    @keyframes assemble {
+      from {
+        translate: 0 0.38em;
+        clip-path: inset(0 -5% 92%);
+      }
+      to {
+        translate: 0;
+        clip-path: inset(-15% -5% -20%);
+      }
+    }
+    @keyframes plate {
+      from {
+        clip-path: inset(0 32% 0 0);
+      }
+      to {
+        clip-path: inset(0);
+      }
+    }
+    @keyframes conclude {
+      from {
+        translate: 0 35%;
+        scale: 0.92;
+      }
+      to {
+        translate: 0;
+        scale: 1;
+      }
+    }
+    .intro {
+      view-timeline-name: --opening;
+    }
+    .print {
+      animation: fold linear both;
+      animation-timeline: --opening;
+      animation-range: exit 0% exit 95%;
+    }
+    .lead {
+      transform-origin: left;
+      animation: retract linear both;
+      animation-timeline: --opening;
+      animation-range: exit 0% exit 80%;
+    }
+    .print svg path:first-child {
+      stroke-dasharray: 1100;
+      animation: trace linear both;
+      animation-timeline: --opening;
+      animation-range: exit 0% exit 48%;
+    }
+    .architecture h2,
+    .thinking h2 {
+      animation: assemble linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 100%;
+    }
+    #work .previewFrame .visual {
+      animation: plate linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 80%;
+    }
+    .contact {
+      view-timeline-name: --close;
+    }
+    .contact .titleLine {
+      display: inline-block;
+      animation: assemble linear both;
+      animation-timeline: --close;
+      animation-range: entry 0% entry 50%;
+    }
+    .contact em.titleLine {
+      animation-range: entry 14% entry 64%;
+    }
+    .contact .closing {
+      animation: conclude linear both;
+      animation-timeline: --close;
+      animation-range: entry 45% entry 95%;
+    }
+    @media (max-width: 760px) {
+      .lead {
+        animation-name: none;
+      }
+    }
+  }
+}
+
+button,
+summary,
+a {
+  touch-action: manipulation;
+}
+@media (scripting: none) {
+  .previewFrame .plates,
+  .inspect {
+    display: none;
+  }
+}
+
+@media (pointer: coarse) {
+  .plates small::after {
+    content: " · Swipe";
+    color: var(--muted);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .entry.entering small,
+  #work .previewFrame.entering + .projectCopy small {
+    animation-name: ink-in;
   }
 }

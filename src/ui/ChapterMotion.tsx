@@ -1,17 +1,15 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 
 const cues = [
-  ".chapter > h2",
   ".label",
   ".sectionTitle",
-  ".visual",
+  "#work .previewFrame",
   ".thinking li",
   ".entry",
   "dl > div",
-  ".closing",
   "footer",
   ".caseBody section",
   ".flow",
@@ -19,6 +17,64 @@ const cues = [
 
 export default function ChapterMotion() {
   const pathname = usePathname();
+  const origin = useRef<{ path: string; box: DOMRect } | null>(null);
+  useEffect(() => {
+    function remember(event: MouseEvent) {
+      if (
+        event.button !== 0 ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.shiftKey ||
+        event.altKey
+      )
+        return;
+      const link =
+        event.target instanceof Element &&
+        event.target.closest<HTMLAnchorElement>("#work a[href^='/work/']");
+      if (!link) return;
+      const title = link.closest("article")?.querySelector("h3");
+      if (title)
+        origin.current = {
+          path: link.pathname,
+          box: title.getBoundingClientRect(),
+        };
+    }
+    document.addEventListener("click", remember, true);
+    return () => document.removeEventListener("click", remember, true);
+  }, []);
+  useEffect(() => {
+    let flight: Animation | undefined;
+    const cancel = () => flight?.cancel();
+    const motion = matchMedia("(prefers-reduced-motion: reduce)");
+    const frame = requestAnimationFrame(() => {
+      if (!origin.current || pathname !== origin.current.path) return;
+      const heading = document.querySelector<HTMLElement>(".case h1");
+      if (!heading) return;
+      const from = origin.current.box;
+      origin.current = null;
+      if (motion.matches) return;
+      window.addEventListener("resize", cancel, { once: true });
+      motion.addEventListener("change", cancel, { once: true });
+      heading.style.animation = "none";
+      const to = heading.getBoundingClientRect();
+      flight = heading.animate(
+        [
+          {
+            transform: `translate(${from.left - to.left}px,${Math.max(-to.height * 0.55, Math.min(from.top - to.top, to.height * 0.68))}px) scale(${from.height / to.height})`,
+            transformOrigin: "top left",
+          },
+          { transform: "none", transformOrigin: "top left" },
+        ],
+        { duration: 560, easing: "cubic-bezier(.22,1,.36,1)" },
+      );
+    });
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("resize", cancel);
+      motion.removeEventListener("change", cancel);
+      cancel();
+    };
+  }, [pathname]);
 
   useEffect(() => {
     if (!("IntersectionObserver" in window)) return;
